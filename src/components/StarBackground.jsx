@@ -16,7 +16,7 @@ export const StarBackground = () => {
           "--scale": 1.1,
           "--rotate": "12deg",
           "--dur": "28s",
-          "--delay": "2s",
+          "--delay": "0s",
         }}
       />
 
@@ -33,7 +33,7 @@ export const StarBackground = () => {
           "--scale": 1.2,
           "--rotate": "-8deg",
           "--dur": "36s",
-          "--delay": "2s",
+          "--delay": "0s",
         }}
       />
 
