@@ -30,15 +30,10 @@
 
 ## 👌 Quick Start
 
-### Prerequisites
-
-* [Node.js](https://nodejs.org/)
-* [Git](https://git-scm.com/)
-
 ### Clone and Run
 
 ```bash
-git clone https://github.com/yourusername/react-tailwind-portfolio.git
+git clone https://github.com/yourusername/karimMoussaPortfolio.git
 cd react-tailwind-portfolio
 npm install
 npm run dev
