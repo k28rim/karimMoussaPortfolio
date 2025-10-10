@@ -19,11 +19,6 @@ export const AboutSection = () => {
             </h3>
 
             <p className="text-muted-foreground">
-              I’m Karim, a Waterloo ECE student who likes turning messy workflows into simple tools. 
-              
-            </p>
-
-            <p className="text-muted-foreground">
               I build full-stack apps with React + Tailwind on the front and Node.js/Express or Python on the back, 
               working with PostgreSQL/MySQL and MongoDB, integrating REST APIs, and shipping with Docker to AWS using Git/GitHub.
             </p>
