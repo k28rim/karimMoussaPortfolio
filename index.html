@@ -1,10 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark"> <!-- default to dark -->
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/portfolio.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Karim Moussa</title>
+
+    <!-- Theme bootstrap: runs before React/CSS -->
+    <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var shouldDark = saved ? (saved === 'dark') : true; // default dark
+        document.documentElement.classList.toggle('dark', shouldDark);
+      } catch (e) {}
+    })();
+    </script>
+
   </head>
   <body>
     <div id="root"></div>
