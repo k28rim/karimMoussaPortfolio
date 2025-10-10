@@ -1,95 +1,61 @@
-import { useEffect, useState } from "react";
-
-// id, size, x, y, opacity, animationDuration
-// id, size, x, y, delay, animationDuration
+import React from "react";
 
 export const StarBackground = () => {
-  const [stars, setStars] = useState([]);
-  const [meteors, setMeteors] = useState([]);
-
-  useEffect(() => {
-    generateStars();
-    generateMeteors();
-
-    const handleResize = () => {
-      generateStars();
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const generateStars = () => {
-    const numberOfStars = Math.floor(
-      (window.innerWidth * window.innerHeight) / 10000
-    );
-
-    const newStars = [];
-
-    for (let i = 0; i < numberOfStars; i++) {
-      newStars.push({
-        id: i,
-        size: Math.random() * 3 + 1,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        opacity: Math.random() * 0.5 + 0.5,
-        animationDuration: Math.random() * 4 + 2,
-      });
-    }
-
-    setStars(newStars);
-  };
-
-  const generateMeteors = () => {
-    const numberOfMeteors = 4;
-    const newMeteors = [];
-
-    for (let i = 0; i < numberOfMeteors; i++) {
-      newMeteors.push({
-        id: i,
-        size: Math.random() * 2 + 1,
-        x: Math.random() * 100,
-        y: Math.random() * 20,
-        delay: Math.random() * 15,
-        animationDuration: Math.random() * 3 + 3,
-      });
-    }
-
-    setMeteors(newMeteors);
-  };
-
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-      {stars.map((star) => (
-        <div
-          key={star.id}
-          className="star animate-pulse-subtle"
-          style={{
-            width: star.size + "px",
-            height: star.size + "px",
-            left: star.x + "%",
-            top: star.y + "%",
-            opacity: star.opacity,
-            animationDuration: star.animationDuration + "s",
-          }}
-        />
-      ))}
+    <div className="aurora-wrap">
+      {/* Layer 1: purple → blue */}
+      <span
+        className="aurora-layer"
+        style={{
+          background:
+            "conic-gradient(from 180deg at 50% 50%, rgba(124,58,237,0.55), rgba(56,189,248,0.55), rgba(124,58,237,0.55))",
+          "--xStart": "-10%",
+          "--yStart": "10%",
+          "--xEnd": "90%",
+          "--yEnd": "22%",
+          "--scale": 1.1,
+          "--rotate": "12deg",
+          "--dur": "28s",
+          "--delay": "2s",
+        }}
+      />
 
-      {meteors.map((meteor) => (
-        <div
-          key={meteor.id}
-          className="meteor animate-meteor"
-          style={{
-            width: meteor.size * 50 + "px",
-            height: meteor.size * 2 + "px",
-            left: meteor.x + "%",
-            top: meteor.y + "%",
-            animationDelay: meteor.delay,
-            animationDuration: meteor.animationDuration + "s",
-          }}
-        />
-      ))}
+      {/* Layer 2: mint → cyan */}
+      <span
+        className="aurora-layer"
+        style={{
+          background:
+            "conic-gradient(from 120deg at 50% 50%, rgba(16,185,129,0.45), rgba(34,211,238,0.45), rgba(16,185,129,0.45))",
+          "--xStart": "100%",
+          "--yStart": "20%",
+          "--xEnd": "-0%",
+          "--yEnd": "50%",
+          "--scale": 1.2,
+          "--rotate": "-8deg",
+          "--dur": "36s",
+          "--delay": "2s",
+        }}
+      />
+
+      {/* Layer 3: pink → violet */}
+      <span
+        className="aurora-layer"
+        style={{
+          background:
+            "conic-gradient(from 60deg at 50% 50%, rgba(236,72,153,0.45), rgba(168,85,247,0.45), rgba(236,72,153,0.45))",
+          "--xStart": "-20%",
+          "--yStart": "70%",
+          "--xEnd": "95%",
+          "--yEnd": "50%",
+          "--scale": 1.05,
+          "--rotate": "18deg",
+          "--dur": "40s",
+          "--delay": "1s",
+        }}
+      />
+
+      {/* Soft vignette */}
+      <div className="aurora-vignette" />
     </div>
   );
 };

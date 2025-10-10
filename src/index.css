@@ -19,6 +19,21 @@
   --animate-fade-in-delay-4: fade-in 0.7s ease-out 0.8s forwards;
   --animate-meteor: meteor 5s linear infinite;
 
+  @keyframes aurora-shift {
+    0% {
+      transform:
+        translate3d(var(--xStart, 0%), var(--yStart, 0%), 0)
+        scale(var(--scale, 1))
+        rotate(var(--rotate, 0));
+    }
+    100% {
+      transform:
+        translate3d(var(--xEnd, 0%), var(--yEnd, 0%), 0)
+        scale(var(--scale, 1))
+        rotate(var(--rotate, 0));
+    }
+  }
+
   @keyframes float {
     0%,
     100% {
@@ -152,6 +167,26 @@
 @utility meteor {
   @apply absolute bg-linear-to-r from-white via-white to-transparent rounded-full;
   box-shadow: 0 0 10px 5px rgba(255, 255, 255, 0.3);
+}
+
+@utility aurora-wrap {
+  @apply fixed inset-0 overflow-hidden pointer-events-none -z-10;
+}
+@utility aurora-layer {
+  @apply absolute inset-[-20%];
+  filter: blur(60px);
+  opacity: 0.65;
+  mix-blend-mode: screen;
+  will-change: transform;
+  animation: aurora-shift var(--dur, 20s) ease-in-out var(--delay, 0s) infinite alternate;
+  transform: translate3d(0,0,0) scale(var(--scale,1)) rotate(var(--rotate,0));
+}
+@utility aurora-vignette {
+  @apply absolute inset-0;
+  background: radial-gradient(80% 60% at 50% 40%, rgba(255,255,255,0.06), transparent 60%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-layer { animation: none; }
 }
 
 #root {
