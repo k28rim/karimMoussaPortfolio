@@ -1,4 +1,4 @@
-import { Linkedin, Mail, MapPin, Phone, Send } from "lucide-react";
+import { Linkedin, Mail, MapPin, Phone, Send, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
@@ -6,17 +6,36 @@ import { useState } from "react";
 export const ContactSection = () => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setTimeout(() => {
-      toast({
-        title: "Message sent!",
-        description: "Thank you for your message. I'll get back to you soon.",
+    const form = e.currentTarget;
+
+    try {
+      setIsSubmitting(true);
+      const res = await fetch("https://formspree.io/f/xldppjre", {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
       });
+
+      if (!res.ok) throw new Error("send failed");
+
+      toast({ title: "Message sent!", description: "Thanks—I'll get back to you soon." });
+      setSent(true);
+      form.reset();
+      // auto-hide banner after 8s
+      setTimeout(() => setSent(false), 8000);
+    } catch (err) {
+      toast({
+        title: "Could not send message",
+        description: "Please try again or email me directly.",
+        variant: "destructive",
+      });
+    } finally {
       setIsSubmitting(false);
-    }, 1500);
+    }
   };
 
   return (
@@ -33,11 +52,8 @@ export const ContactSection = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           {/* LEFT COLUMN */}
           <div className="space-y-8 flex flex-col items-center">
-            <h3 className="text-2xl font-semibold mb-6 text-center">
-              Contact Information
-            </h3>
+            <h3 className="text-2xl font-semibold mb-6 text-center">Contact Information</h3>
 
-            {/* centered block under the heading */}
             <div className="space-y-6 w-fit">
               {/* Email */}
               <div className="flex items-center gap-4 mx-auto">
@@ -101,6 +117,20 @@ export const ContactSection = () => {
           <div className="bg-card p-8 rounded-lg shadow-xs">
             <h3 className="text-2xl font-semibold mb-6"> Send a Message</h3>
 
+            {/* Success banner */}
+            {sent && (
+              <div
+                className="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Thanks for your message — I’ll get back to you soon.</span>
+                </div>
+              </div>
+            )}
+
             <form className="space-y-6" onSubmit={handleSubmit}>
               <div>
                 <label htmlFor="name" className="block text-sm font-medium mb-2">
@@ -148,7 +178,7 @@ export const ContactSection = () => {
                 disabled={isSubmitting}
                 className={cn("cosmic-button w-full flex items-center justify-center gap-2")}
               >
-                {isSubmitting ? "Sending..." : "Send Message"}
+                {isSubmitting ? "Sending..." : sent ? "Sent ✓" : "Send Message"}
                 <Send size={16} />
               </button>
             </form>
