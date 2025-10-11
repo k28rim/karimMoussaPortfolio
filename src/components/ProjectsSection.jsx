@@ -3,17 +3,17 @@ import { ArrowRight } from "lucide-react";
 const projects = [
   {
     id: 1,
-    title: "Smart Money Concepts Indicator",
+    title: "Market Structure Indicator",
     description:
-      "Python library that computes SMC signals (FVG, BOS/CHOCH, Order Blocks, Liquidity Sweeps) from OHLCV and overlays them on charts.",
+      "Python library to parse OHLCV and compute SMC signals (FVG, BOS/CHOCH, Order Blocks, Liquidity Sweeps) via an object-oriented API; overlays zones on charts.",
     image: "/projects/project1.png",
     tags: ["Python", "Pandas", "NumPy", "Plotly"],
   },
   {
     id: 2,
-    title: "Expense Tracker",
+    title: "Job Application Tracker",
     description:
-      "MERN app to log income/expenses, set budgets, and view trends; includes an /analytics API and one-click Excel export.",
+      "MERN app to manage and visualize job applications, track progress, deadlines, and recruiter interactions with dashboards built in React + Chart.js; containerized and deployed on AWS EC2 with Docker.",
     image: "/projects/project2.png",
     tags: ["React", "Node.js", "Express"],
   },
@@ -21,7 +21,7 @@ const projects = [
     id: 3,
     title: "TrackWise",
     description:
-      "Chrome extension that organizes URL-based tasks with localStorage persistence and a lightweight responsive UI.",
+      "Created a chrome extension for URL-based task management with persistent localStorage and a clean, responsive UI.",
     image: "/projects/project3.png",
     tags: ["JavaScript", "HTML", "CSS"],
   },
