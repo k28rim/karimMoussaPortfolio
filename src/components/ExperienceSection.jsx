@@ -2,6 +2,18 @@
 export default function ExperienceSection() {
   const experiences = [
     {
+      role: "Software Developer Intern",
+      company: "UHN",
+      location: "Toronto, ON",
+      dates: "Jan 2026 – Apr 2026",
+      bullets: [
+        "Engineered and maintained full-stack web applications on dotCMS using JavaScript, Java templating, and REST APIs, supporting high-traffic research platforms used by 1000+ researchers.",
+        "Optimized data fetching and rendering logic in JavaScript by refactoring API request flow and reducing redundant calls, improving page load efficiency by 20%.",
+        "Developed SQL queries using DML operations and aggregation to retrieve and filter structured data, supporting API responses across 5000+ content entries."
+      ],
+      stack: ["JavaScript", "Java", "REST APIs", "SQL", "dotCMS"],
+    },
+    {
       role: "Software Engineering Intern",
       company: "IDA Pharmacy",
       location: "Thornhill, ON",
@@ -10,7 +22,7 @@ export default function ExperienceSection() {
         "Developed a custom dashboard using JavaScript, Node.js, and REST APIs to monitor patient data in real-time, improving internal efficiency for patient management by 20%.",
         "Automated scheduling systems with SMS notifications in Python, eliminating 100% of manual deadline tracking and preventing missed deliveries."
       ],
-      stack: ["Javascript", "Node.js", "Python", "REST APIs", "Excel VBA" ],
+      stack: ["JavaScript", "Node.js", "Python", "REST APIs", "Excel VBA" ],
     },
     {
       role: "Data Analyst Intern",
