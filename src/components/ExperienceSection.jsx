@@ -7,7 +7,7 @@ export default function ExperienceSection() {
       location: "Toronto, ON",
       dates: "Jan 2026 – Apr 2026",
       bullets: [
-        "Engineered and maintained full-stack web applications on dotCMS using JavaScript, Java templating, and REST APIs, supporting high-traffic research platforms used by 1000+ researchers.",
+        "Engineered and maintained full-stack web applications on dotCMS using JavaScript, a Java templating engine, and REST APIs, supporting high-traffic research platforms used by 1000+ researchers.",
         "Optimized data fetching and rendering logic and developed SQL queries with DML and aggregation, improving page performance by 20% and supporting API responses across 5000+ content entries."
       ],
       stack: ["JavaScript", "Java", "REST APIs", "SQL", "dotCMS"],
