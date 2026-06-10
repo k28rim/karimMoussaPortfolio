@@ -90,8 +90,8 @@
 
     --input: 214 32% 85%;
 
-    /* golden stars on light background */
-    --star: 40 95% 50%;
+    /* deep blue-teal stars on light background (matches the hero gradient) */
+    --star: 196 90% 36%;
   }
 
   .dark {
