@@ -10,6 +10,14 @@
 
   --color-card: hsl(var(--card));
 
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-input: hsl(var(--input));
+
   --animate-float: float 6s ease-in-out infinite;
   --animate-pulse-subtle: pulse-subtle 4s ease-in-out infinite;
   --animate-fade-in: fade-in 0.7s ease-out forwards;
@@ -18,21 +26,6 @@
   --animate-fade-in-delay-3: fade-in 0.7s ease-out 0.6s forwards;
   --animate-fade-in-delay-4: fade-in 0.7s ease-out 0.8s forwards;
   --animate-meteor: meteor 5s linear infinite;
-
-  @keyframes aurora-shift {
-    0% {
-      transform:
-        translate3d(var(--xStart, 0%), var(--yStart, 0%), 0)
-        scale(var(--scale, 1))
-        rotate(var(--rotate, 0));
-    }
-    100% {
-      transform:
-        translate3d(var(--xEnd, 0%), var(--yEnd, 0%), 0)
-        scale(var(--scale, 1))
-        rotate(var(--rotate, 0));
-    }
-  }
 
   @keyframes float {
     0%,
@@ -88,6 +81,14 @@
     --primary-foreground: 210 40% 98%;
 
     --border: 214 32% 91%;
+
+    --muted: 210 40% 93%;
+    --muted-foreground: 215 16% 40%;
+
+    --secondary: 210 40% 92%;
+    --secondary-foreground: 222 47% 11%;
+
+    --input: 214 32% 85%;
   }
 
   .dark {
@@ -100,6 +101,14 @@
     --primary-foreground: 213 31% 91%;
 
     --border: 217 33% 20%;
+
+    --muted: 217 33% 14%;
+    --muted-foreground: 215 20% 65%;
+
+    --secondary: 217 33% 14%;
+    --secondary-foreground: 213 31% 91%;
+
+    --input: 217 33% 22%;
   }
 
   * {
@@ -112,6 +121,7 @@
 
   body {
     @apply bg-background text-foreground transition-colors duration-300;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
@@ -169,24 +179,143 @@
   box-shadow: 0 0 10px 5px rgba(255, 255, 255, 0.3);
 }
 
-@utility aurora-wrap {
-  @apply fixed inset-0 overflow-hidden pointer-events-none -z-10;
+/* Static page glow: painted once, zero per-frame cost */
+@utility bg-page-glow {
+  background:
+    radial-gradient(60% 50% at 50% 0%, hsl(var(--primary) / 0.12), transparent 70%),
+    radial-gradient(45% 40% at 85% 55%, hsl(var(--primary) / 0.06), transparent 70%),
+    radial-gradient(40% 35% at 10% 85%, hsl(199 89% 48% / 0.06), transparent 70%);
 }
-@utility aurora-layer {
-  @apply absolute inset-[-20%];
-  filter: blur(60px);
-  opacity: 0.65;
-  mix-blend-mode: screen;
-  will-change: transform;
-  animation: aurora-shift var(--dur, 20s) ease-in-out var(--delay, 0s) infinite alternate;
-  transform: translate3d(0,0,0) scale(var(--scale,1)) rotate(var(--rotate,0));
+
+@utility text-gradient {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--primary)),
+    #38bdf8,
+    hsl(var(--primary))
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 6s linear infinite;
 }
-@utility aurora-vignette {
-  @apply absolute inset-0;
-  background: radial-gradient(80% 60% at 50% 40%, rgba(255,255,255,0.06), transparent 60%);
+
+@keyframes gradient-pan {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* Scroll-reveal: elements start hidden and slide up once they enter the viewport */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.7s ease-out;
+}
+.reveal-visible {
+  opacity: 1;
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .aurora-layer { animation: none; }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Scroll-linked effects, driven by --scroll-progress / --hero-progress
+   (set on <html> by ScrollFX). Transform/opacity only. */
+.hero-parallax {
+  transform: translate3d(0, calc(var(--hero-progress, 0) * 16vh), 0);
+  opacity: calc(1 - var(--hero-progress, 0) * 1.15);
+  will-change: transform, opacity;
+}
+
+.timeline-beam {
+  position: absolute;
+  transform-origin: top;
+  transform: scaleY(var(--timeline-progress, 0));
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-parallax {
+    transform: none;
+    opacity: 1;
+  }
+  .timeline-beam {
+    transform: none;
+  }
+}
+
+/* Twinkling stars: tiny elements, opacity-only animation (compositor-friendly) */
+.animate-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* The journey star that travels down the scroll rail */
+.journey-star {
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(135deg, hsl(var(--primary)), #38bdf8);
+  clip-path: polygon(
+    50% 0%,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0% 50%,
+    38% 38%
+  );
+  animation: star-spin 8s linear infinite;
+}
+.journey-star-glow {
+  filter: drop-shadow(0 0 6px hsl(var(--primary) / 0.9));
+}
+@keyframes star-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .journey-star {
+    animation: none;
+  }
+}
+
+/* Blinking caret for the hero typewriter */
+.typing-caret {
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  margin-left: 4px;
+  background: hsl(var(--primary));
+  vertical-align: -0.1em;
+  animation: caret-blink 1s steps(2) infinite;
+}
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 #root {

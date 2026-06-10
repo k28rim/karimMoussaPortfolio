@@ -14,20 +14,44 @@ const navItems = [
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState("hero");
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.querySelector(item.href))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px" }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <nav
         className={cn(
-          "fixed top-0 w-full z-50 bg-background/80 backdrop-blur border-b border-border transition-all duration-300",
+          "fixed top-0 w-full z-50 bg-background/95 border-b border-border transition-all duration-300",
           isScrolled ? "py-3 shadow-sm" : "py-5"
         )}
       >
@@ -48,7 +72,13 @@ export const Navbar = () => {
               <a
                 key={key}
                 href={item.href}
-                className="text-foreground/80 hover:text-primary transition-colors duration-300"
+                className={cn(
+                  "relative transition-colors duration-300",
+                  "after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:bg-primary after:transition-all after:duration-300",
+                  activeSection === item.href.slice(1)
+                    ? "text-primary after:w-full"
+                    : "text-foreground/80 hover:text-primary after:w-0 hover:after:w-full"
+                )}
               >
                 {item.name}
               </a>
@@ -67,7 +97,7 @@ export const Navbar = () => {
 
           <div
             className={cn(
-              "fixed inset-0 bg-background/95 backdroup-blur-md z-40 flex flex-col items-center justify-center",
+              "fixed inset-0 bg-background/95 backdrop-blur-md z-40 flex flex-col items-center justify-center",
               "transition-all duration-300 md:hidden",
               isMenuOpen
                 ? "opacity-100 pointer-events-auto"
@@ -88,8 +118,14 @@ export const Navbar = () => {
             </div>
           </div>
         </div>
+
+        {/* scroll progress bar */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 h-0.5 bg-linear-to-r from-primary to-sky-400 transition-[width] duration-150 ease-out"
+          style={{ width: `${progress}%` }}
+        />
       </nav>
-      
     </>
   );
 };
