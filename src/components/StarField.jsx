@@ -1,25 +1,30 @@
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 
-const STAR_COUNT = 70;
+const STAR_COUNT = 90;
 
 /**
- * Lightweight static background: a fixed gradient glow painted once plus
- * tiny stars (half of them twinkle via opacity-only animation). No blur,
- * no blend modes, no per-scroll work.
+ * Lightweight static background: a fixed gradient glow painted once, tiny
+ * stars (most twinkle via opacity-only animation, a few larger ones glow),
+ * and the occasional shooting star. No blur, no blend modes, no per-scroll
+ * work.
  */
 export const StarField = () => {
   const stars = useMemo(
     () =>
-      Array.from({ length: STAR_COUNT }, (_, i) => ({
-        id: i,
-        top: Math.random() * 100,
-        left: Math.random() * 100,
-        size: Math.random() * 2 + 1,
-        delay: Math.random() * 4,
-        duration: Math.random() * 3 + 2.5,
-        twinkle: i % 2 === 0,
-      })),
+      Array.from({ length: STAR_COUNT }, (_, i) => {
+        const feature = i % 18 === 0;
+        return {
+          id: i,
+          top: Math.random() * 100,
+          left: Math.random() * 100,
+          size: feature ? Math.random() * 1.5 + 3 : Math.random() * 2 + 1.5,
+          delay: Math.random() * 4,
+          duration: Math.random() * 3 + 2.5,
+          twinkle: i % 3 !== 0,
+          feature,
+        };
+      }),
     []
   );
 
@@ -32,7 +37,8 @@ export const StarField = () => {
         <span
           key={star.id}
           className={cn(
-            "absolute rounded-full bg-foreground/40",
+            "absolute rounded-full",
+            star.feature ? "bg-foreground/90 feature-star" : "bg-foreground/70",
             star.twinkle && "animate-twinkle"
           )}
           style={{
@@ -45,6 +51,15 @@ export const StarField = () => {
           }}
         />
       ))}
+
+      <span
+        className="shooting-star"
+        style={{ top: "18%", left: "75%", "--shoot-dur": "13s", "--shoot-delay": "3s" }}
+      />
+      <span
+        className="shooting-star"
+        style={{ top: "55%", left: "88%", "--shoot-dur": "19s", "--shoot-delay": "10s" }}
+      />
     </div>
   );
 };
