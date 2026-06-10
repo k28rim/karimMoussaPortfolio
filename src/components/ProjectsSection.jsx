@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { Reveal } from "./Reveal";
 
 const projects = [
   {
@@ -31,19 +32,24 @@ export const ProjectsSection = () => {
   return (
     <section id="projects" className="py-24 px-4 relative">
       <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
-          Featured <span className="text-primary">Projects</span>
-        </h2>
+        <Reveal>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
+            Featured <span className="text-primary">Projects</span>
+          </h2>
 
-        <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-          These are a few of my recent projects, each solving a different problem.
-        </p>
+          <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+            These are a few of my recent projects, each solving a different problem.
+          </p>
+        </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project) => (
-            <div
+          {projects.map((project, i) => (
+            <Reveal
               key={project.id}
-              className="group bg-card rounded-lg overflow-hidden shadow-xs card-hover"
+              delay={i * 150}
+              className="group bg-card rounded-xl overflow-hidden border border-border shadow-xs
+                         transition-all duration-300 hover:-translate-y-1.5
+                         hover:border-primary/40 hover:shadow-[0_8px_30px_rgba(139,92,246,0.18)]"
             >
               <div className="h-48 overflow-hidden">
                 <img
@@ -70,20 +76,24 @@ export const ProjectsSection = () => {
                   {project.description}
                 </p>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
 
-        <div className="text-center mt-12">
+        <Reveal className="text-center mt-12">
           <a
-            className="cosmic-button w-fit flex items-center mx-auto gap-2"
+            className="cosmic-button w-fit flex items-center mx-auto gap-2 group/btn"
             target="_blank"
             href="https://github.com/k28rim"
             rel="noreferrer"
           >
-            Check My Github <ArrowRight size={16} />
+            Check My Github{" "}
+            <ArrowRight
+              size={16}
+              className="transition-transform duration-300 group-hover/btn:translate-x-1"
+            />
           </a>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

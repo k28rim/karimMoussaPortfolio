@@ -1,5 +1,48 @@
 // src/components/ExperienceSection.jsx
+import { useEffect, useRef } from "react";
+import { Reveal } from "./Reveal";
+
 export default function ExperienceSection() {
+  const listRef = useRef(null);
+
+  // Drives --timeline-progress (0..1) so the glowing beam draws itself
+  // down the rail as the timeline scrolls through the viewport.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      listRef.current?.style.setProperty("--timeline-progress", "1");
+      return;
+    }
+
+    const el = listRef.current;
+    if (!el) return;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const rect = el.getBoundingClientRect();
+      const progress = Math.min(
+        Math.max((window.innerHeight * 0.75 - rect.top) / rect.height, 0),
+        1
+      );
+      el.style.setProperty("--timeline-progress", progress.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   const experiences = [
     {
       role: "Software Developer Intern",
@@ -50,29 +93,39 @@ export default function ExperienceSection() {
   return (
     <section id="experience" className="py-24 px-4 relative">
       <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
-          My <span className="text-primary">Experience</span>
-        </h2>
+        <Reveal>
+          <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
+            My <span className="text-primary">Experience</span>
+          </h2>
+        </Reveal>
 
         {/* Timeline rail */}
         <ol
+          ref={listRef}
           className="relative space-y-8 md:space-y-10
                      before:absolute before:left-5 md:before:left-6 before:top-0 before:bottom-0
                      before:w-px before:bg-border"
         >
+          {/* Scroll-linked glowing beam that fills the rail */}
+          <span
+            aria-hidden="true"
+            className="timeline-beam left-5 md:left-6 top-0 bottom-0 w-px
+                       bg-linear-to-b from-primary via-sky-400 to-primary
+                       shadow-[0_0_12px_2px_rgba(139,92,246,0.6)]"
+          />
           {experiences.map((exp, i) => (
             <li key={i} className="relative pl-12 md:pl-16">
               {/* Marker dot */}
               <span
                 aria-hidden="true"
                 className="absolute left-4 md:left-5 top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-primary
-                ring-4 ring-primary/20 shadow"
+                ring-4 ring-primary/20 shadow animate-pulse-subtle"
               />
               {/* Card */}
+              <Reveal delay={i * 100}>
               <article
-                className="bg-card/85 supports-[backdrop-filter]:bg-card/75 backdrop-blur
-                rounded-xl border border-border shadow transition-all
-                hover:shadow-md hover:-translate-y-0.5 text-left"
+                className="bg-card rounded-xl border border-border shadow transition-all duration-300
+                hover:shadow-lg hover:-translate-y-1 hover:border-primary/40 text-left"
               >
                 <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-5 md:px-6 py-4">
                   <h3 className="font-semibold text-lg leading-tight">
@@ -103,6 +156,7 @@ export default function ExperienceSection() {
                   </div>
                 </div>
               </article>
+              </Reveal>
             </li>
           ))}
         </ol>

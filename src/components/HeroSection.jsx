@@ -1,4 +1,5 @@
 import { ArrowDown } from "lucide-react";
+import { Typewriter } from "./Typewriter";
 
 export const HeroSection = () => {
   return (
@@ -6,23 +7,28 @@ export const HeroSection = () => {
       id="hero"
       className="relative min-h-screen flex flex-col items-center justify-center px-4"
     >
-      <div className="container max-w-4xl mx-auto text-center z-10">
+      <div className="container max-w-4xl mx-auto text-center z-10 hero-parallax">
         <div className="space-y-6">
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
             <span className="opacity-0 animate-fade-in"> Hi, I'm</span>
-            <span className="text-primary opacity-0 animate-fade-in-delay-1">
-              {" "}
-              Karim
-            </span>
-            <span className="text-gradient ml-2 opacity-0 animate-fade-in-delay-2">
-              {""}
-              Moussa
+            <span className="text-gradient ml-3 opacity-0 animate-fade-in-delay-1">
+              Karim Moussa
             </span>
           </h1>
 
-          <p className="text-lg md:text-xl text-muted-foreground max-2-2xl mx-auto opacity-0 animate-fade-in-delay-3">
-            Welcome! I’m an Electrical Engineering student 
-            at the University of Waterloo with a passion for building software that blends data, 
+          <p className="text-xl md:text-2xl opacity-0 animate-fade-in-delay-2">
+            <Typewriter
+              words={[
+                "Full-Stack Developer",
+                "ECE @ UWaterloo",
+                "Data & Automation Builder",
+              ]}
+            />
+          </p>
+
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto opacity-0 animate-fade-in-delay-3">
+            Welcome! I’m an Electrical Engineering student
+            at the University of Waterloo with a passion for building software that blends data,
             automation, and design into impactful solutions.
           </p>
 
