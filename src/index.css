@@ -89,6 +89,9 @@
     --secondary-foreground: 222 47% 11%;
 
     --input: 214 32% 85%;
+
+    /* golden stars on light background */
+    --star: 40 95% 50%;
   }
 
   .dark {
@@ -109,6 +112,9 @@
     --secondary-foreground: 213 31% 91%;
 
     --input: 217 33% 22%;
+
+    /* near-white stars on dark background */
+    --star: 213 70% 90%;
   }
 
   * {
@@ -266,27 +272,49 @@
   }
 }
 
-/* Bigger glowing stars sprinkled through the field */
+/* Tiny round stars: tinted dot with a soft halo */
+.star-dot {
+  background: hsl(var(--star) / 0.85);
+  box-shadow: 0 0 4px 1px hsl(var(--star) / 0.4);
+}
+
+/* Four-point sparkle stars (glow via drop-shadow since clip-path clips box-shadow) */
+.star-sparkle {
+  background: hsl(var(--star));
+  clip-path: polygon(
+    50% 0%,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0% 50%,
+    38% 38%
+  );
+  filter: drop-shadow(0 0 3px hsl(var(--star) / 0.8));
+}
+
+/* Bigger hero stars sprinkled through the field */
 .feature-star {
-  box-shadow: 0 0 6px 1px hsl(var(--primary) / 0.6);
+  filter: drop-shadow(0 0 6px hsl(var(--star)));
 }
 
 /* Shooting star: brief streak, then invisible for the rest of the cycle.
    Transform/opacity only, so it never triggers paint. */
 .shooting-star {
   position: absolute;
-  width: 110px;
-  height: 2px;
+  width: 150px;
+  height: 2.5px;
   border-radius: 9999px;
   background: linear-gradient(
     90deg,
-    hsl(var(--foreground) / 0.9),
-    hsl(199 89% 48% / 0.6),
+    hsl(var(--star)),
+    hsl(var(--star) / 0.4),
     transparent
   );
   opacity: 0;
   transform: rotate(-35deg) translateX(0);
-  animation: shooting var(--shoot-dur, 14s) linear var(--shoot-delay, 0s)
+  animation: shooting var(--shoot-dur, 12s) linear var(--shoot-delay, 0s)
     infinite;
   will-change: transform, opacity;
 }
@@ -295,15 +323,15 @@
     transform: rotate(-35deg) translateX(0);
     opacity: 0;
   }
-  1% {
+  2% {
     opacity: 1;
   }
-  6% {
-    transform: rotate(-35deg) translateX(-50vw);
+  10% {
+    transform: rotate(-35deg) translateX(-60vw);
     opacity: 0;
   }
   100% {
-    transform: rotate(-35deg) translateX(-50vw);
+    transform: rotate(-35deg) translateX(-60vw);
     opacity: 0;
   }
 }

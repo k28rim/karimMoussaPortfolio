@@ -4,24 +4,31 @@ import { cn } from "@/lib/utils";
 const STAR_COUNT = 90;
 
 /**
- * Lightweight static background: a fixed gradient glow painted once, tiny
- * stars (most twinkle via opacity-only animation, a few larger ones glow),
- * and the occasional shooting star. No blur, no blend modes, no per-scroll
- * work.
+ * Lightweight static background: a fixed gradient glow painted once, a mix
+ * of glowing dot stars and four-point sparkle stars (most twinkle via
+ * opacity-only animation), and occasional shooting stars. Star color comes
+ * from the --star token: golden in light mode, near-white in dark mode.
+ * No blur, no blend modes, no per-scroll work.
  */
 export const StarField = () => {
   const stars = useMemo(
     () =>
       Array.from({ length: STAR_COUNT }, (_, i) => {
         const feature = i % 18 === 0;
+        const sparkle = feature || i % 3 === 0;
         return {
           id: i,
           top: Math.random() * 100,
           left: Math.random() * 100,
-          size: feature ? Math.random() * 1.5 + 3 : Math.random() * 2 + 1.5,
+          size: feature
+            ? Math.random() * 4 + 10
+            : sparkle
+              ? Math.random() * 3 + 5
+              : Math.random() * 1.5 + 2,
           delay: Math.random() * 4,
           duration: Math.random() * 3 + 2.5,
-          twinkle: i % 3 !== 0,
+          twinkle: i % 4 !== 0,
+          sparkle,
           feature,
         };
       }),
@@ -37,8 +44,9 @@ export const StarField = () => {
         <span
           key={star.id}
           className={cn(
-            "absolute rounded-full",
-            star.feature ? "bg-foreground/90 feature-star" : "bg-foreground/70",
+            "absolute",
+            star.sparkle ? "star-sparkle" : "star-dot rounded-full",
+            star.feature && "feature-star",
             star.twinkle && "animate-twinkle"
           )}
           style={{
@@ -54,11 +62,15 @@ export const StarField = () => {
 
       <span
         className="shooting-star"
-        style={{ top: "18%", left: "75%", "--shoot-dur": "13s", "--shoot-delay": "3s" }}
+        style={{ top: "15%", left: "70%", "--shoot-dur": "9s", "--shoot-delay": "1s" }}
       />
       <span
         className="shooting-star"
-        style={{ top: "55%", left: "88%", "--shoot-dur": "19s", "--shoot-delay": "10s" }}
+        style={{ top: "45%", left: "90%", "--shoot-dur": "14s", "--shoot-delay": "5s" }}
+      />
+      <span
+        className="shooting-star"
+        style={{ top: "70%", left: "55%", "--shoot-dur": "20s", "--shoot-delay": "11s" }}
       />
     </div>
   );
