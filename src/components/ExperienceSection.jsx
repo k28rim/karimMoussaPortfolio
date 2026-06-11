@@ -45,6 +45,15 @@ export default function ExperienceSection() {
 
   const experiences = [
     {
+      role: "Software Engineering Intern",
+      company: "Roo",
+      location: "",
+      dates: "Fall 2026",
+      incoming: true,
+      bullets: [],
+      stack: [],
+    },
+    {
       role: "Software Developer Intern",
       company: "UHN",
       location: "Toronto, ON",
@@ -127,34 +136,61 @@ export default function ExperienceSection() {
                 className="bg-card rounded-xl border border-border shadow transition-all duration-300
                 hover:shadow-lg hover:-translate-y-1 hover:border-primary/40 text-left"
               >
-                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-5 md:px-6 py-4">
-                  <h3 className="font-semibold text-lg leading-tight">
+                <header
+                  className={
+                    "flex flex-wrap items-center justify-between gap-2 px-5 md:px-6 py-4" +
+                    (exp.bullets.length || exp.stack.length
+                      ? " border-b border-border/60"
+                      : "")
+                  }
+                >
+                  <h3 className="font-semibold text-lg leading-tight flex items-center gap-2 flex-wrap">
                     {exp.role} <span className="text-muted-foreground">• {exp.company}</span>
+                    {exp.incoming && (
+                      <span
+                        className="px-2.5 py-0.5 rounded-full text-xs font-semibold
+                                   bg-primary/15 text-primary border border-primary/40
+                                   shadow-[0_0_8px_rgba(139,92,246,0.35)] animate-pulse-subtle"
+                      >
+                        Incoming
+                      </span>
+                    )}
                   </h3>
                   <div className="text-sm text-muted-foreground">
-                    {exp.dates} <span className="mx-1">•</span> {exp.location}
+                    {exp.dates}
+                    {exp.location && (
+                      <>
+                        <span className="mx-1">•</span> {exp.location}
+                      </>
+                    )}
                   </div>
                 </header>
 
-                <div className="px-5 md:px-6 py-4">
-                  <ul className="list-disc list-outside pl-6 space-y-2 leading-relaxed text-muted-foreground text-[15px]">
-                    {exp.bullets.map((b, j) => (
-                      <li key={j} className="marker:text-muted-foreground">{b}</li>
-                    ))}
-                  </ul>
+                {(exp.bullets.length > 0 || exp.stack.length > 0) && (
+                  <div className="px-5 md:px-6 py-4">
+                    {exp.bullets.length > 0 && (
+                      <ul className="list-disc list-outside pl-6 space-y-2 leading-relaxed text-muted-foreground text-[15px]">
+                        {exp.bullets.map((b, j) => (
+                          <li key={j} className="marker:text-muted-foreground">{b}</li>
+                        ))}
+                      </ul>
+                    )}
 
-                  <div className="flex flex-wrap gap-2 pt-4">
-                    {exp.stack.map((t, k) => (
-                      <span
-                        key={k}
-                        className="px-2.5 py-1 rounded-full text-xs font-medium
-                                   bg-muted/60 border border-border"
-                      >
-                        {t}
-                      </span>
-                    ))}
+                    {exp.stack.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-4">
+                        {exp.stack.map((t, k) => (
+                          <span
+                            key={k}
+                            className="px-2.5 py-1 rounded-full text-xs font-medium
+                                       bg-muted/60 border border-border"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </div>
+                )}
               </article>
               </Reveal>
             </li>
