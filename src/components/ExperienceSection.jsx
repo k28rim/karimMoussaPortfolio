@@ -47,7 +47,7 @@ export default function ExperienceSection() {
     {
       role: "Software Engineering Intern",
       company: "Roo",
-      location: "",
+      location: "San Francisco, CA",
       dates: "Fall 2026",
       incoming: true,
       bullets: [],
