@@ -47,7 +47,7 @@ export const HeroSection = () => {
             </span>
           </h1>
 
-          <p className="text-xl md:text-2xl min-h-8 opacity-0 animate-fade-in-delay-2">
+          <p className="text-xl md:text-2xl min-h-16 md:min-h-8 opacity-0 animate-fade-in-delay-2">
             <span className="font-pixel text-[10px] text-muted-foreground mr-3 align-middle">
               CLASS
             </span>

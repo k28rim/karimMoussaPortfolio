@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 
 const STAR_COUNT = 90;
+const SMALL_SCREEN_STAR_COUNT = 40; // fewer animated stars on phones
+const SMALL_SCREEN = "(max-width: 767px)";
 
 /**
  * Lightweight static background: a fixed gradient glow painted once, a mix
@@ -10,10 +12,15 @@ const STAR_COUNT = 90;
  * from the --star token: golden in light mode, near-white in dark mode.
  * No blur, no blend modes, no per-scroll work.
  */
+const starCount = () =>
+  window.matchMedia(SMALL_SCREEN).matches
+    ? SMALL_SCREEN_STAR_COUNT
+    : STAR_COUNT;
+
 export const StarField = () => {
   const stars = useMemo(
     () =>
-      Array.from({ length: STAR_COUNT }, (_, i) => {
+      Array.from({ length: starCount() }, (_, i) => {
         const feature = i % 18 === 0;
         const sparkle = feature || i % 3 === 0;
         return {

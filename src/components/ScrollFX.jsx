@@ -1,27 +1,39 @@
 import { useEffect } from "react";
 
+const HERO_ID = "hero";
+// Same breakpoint as the .hero-parallax rule in index.css.
+const WIDE_SCREEN = "(min-width: 768px)";
+
 /**
- * Publishes scroll position as CSS variables on <html> so the whole site
- * can run scroll-linked animations in pure CSS (compositor-friendly:
- * transforms, opacity, filter only). One passive listener + rAF throttle.
+ * Publishes how far the first screen has been scrolled as a CSS variable on
+ * the hero section, which fades and drifts its content in pure CSS:
  *
- *   --scroll-progress : 0..1 across the full page
- *   --hero-progress   : 0..1 across the first viewport height
+ *   --hero-progress : 0..1 across the first viewport height
+ *
+ * Only on wide screens. On a phone the hero is taller than the screen, so
+ * fading it while scrolling would hide text that has not been read yet.
+ * One passive listener, throttled to animation frames, and the variable is
+ * only written when its value changes.
  */
 export const ScrollFX = () => {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const root = document.documentElement;
+    const hero = document.getElementById(HERO_ID);
+    if (!hero) return;
+
+    const wideScreen = window.matchMedia(WIDE_SCREEN);
     let ticking = false;
+    let last = null;
 
     const update = () => {
       ticking = false;
-      const max = root.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? window.scrollY / max : 0;
-      const hero = Math.min(window.scrollY / window.innerHeight, 1);
-      root.style.setProperty("--scroll-progress", progress.toFixed(4));
-      root.style.setProperty("--hero-progress", hero.toFixed(4));
+      const progress = wideScreen.matches
+        ? Math.min(window.scrollY / window.innerHeight, 1).toFixed(3)
+        : "0";
+      if (progress === last) return;
+      last = progress;
+      hero.style.setProperty("--hero-progress", progress);
     };
 
     const onScroll = () => {
@@ -37,6 +49,7 @@ export const ScrollFX = () => {
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      hero.style.removeProperty("--hero-progress");
     };
   }, []);
 

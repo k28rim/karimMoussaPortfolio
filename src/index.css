@@ -273,6 +273,12 @@
   color: transparent;
   animation: gradient-pan 6s linear infinite;
 }
+/* Repainting large gradient text every frame is costly on phones. */
+@media (max-width: 767px) {
+  .text-gradient {
+    animation: none;
+  }
+}
 
 @keyframes gradient-pan {
   to {
@@ -300,18 +306,14 @@
   }
 }
 
-/* Scroll-linked effects, driven by --scroll-progress / --hero-progress
-   (set on <html> by ScrollFX). Transform/opacity only. */
-.hero-parallax {
-  transform: translate3d(0, calc(var(--hero-progress, 0) * 16vh), 0);
-  opacity: calc(1 - var(--hero-progress, 0) * 1.15);
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* The hero drifts down and fades as the first screen scrolls away, driven
+   by --hero-progress (set on the hero section by ScrollFX). It holds full
+   opacity for the first third of the scroll so the text stays readable.
+   Wide screens only: on a phone the hero is taller than the screen. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   .hero-parallax {
-    transform: none;
-    opacity: 1;
+    transform: translate3d(0, calc(var(--hero-progress, 0) * 16vh), 0);
+    opacity: calc(1.5 - var(--hero-progress, 0) * 1.6);
   }
 }
 

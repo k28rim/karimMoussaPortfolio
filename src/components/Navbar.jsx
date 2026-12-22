@@ -34,7 +34,8 @@ export const Navbar = ({ onExplore }) => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
+      // Whole percents only, so scrolling re-renders the bar at most 100 times.
+      setProgress(max > 0 ? Math.round((window.scrollY / max) * 100) : 0);
     };
 
     handleScroll();
@@ -121,7 +122,7 @@ export const Navbar = ({ onExplore }) => {
               />
             </div>
             <span className="w-9 text-right text-muted-foreground">
-              {Math.round(progress)}%
+              {progress}%
             </span>
           </div>
 
@@ -148,10 +149,10 @@ export const Navbar = ({ onExplore }) => {
 
         <div
           className={cn(
-            "fixed inset-0 bg-background/95 backdrop-blur-md z-40 flex flex-col items-center justify-center",
+            "fixed inset-0 bg-background/95 z-40 flex flex-col items-center justify-center",
             "transition-all duration-300 md:hidden",
             isMenuOpen
-              ? "opacity-100 pointer-events-auto"
+              ? "opacity-100 pointer-events-auto backdrop-blur-md"
               : "opacity-0 pointer-events-none"
           )}
         >
