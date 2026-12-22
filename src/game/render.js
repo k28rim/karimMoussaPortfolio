@@ -33,7 +33,7 @@ const NEBULA_LAYERS = [
       a: [64, 50, 176],
       b: [24, 110, 158],
       hot: [222, 132, 226],
-      opacity: 0.8,
+      opacity: 0.6,
     },
   },
   {
@@ -45,7 +45,7 @@ const NEBULA_LAYERS = [
       a: [158, 46, 116],
       b: [76, 54, 178],
       hot: [255, 178, 138],
-      opacity: 0.65,
+      opacity: 0.5,
     },
   },
 ];
@@ -151,6 +151,8 @@ const getPlanetSprite = (body) => {
 };
 
 // Repeat a tile across the whole view, shifted by the camera.
+const SKY_VEIL = "rgba(4, 5, 16, 0.3)";
+
 const drawTiled = (ctx, tile, span, offsetX, offsetY, view) => {
   // Whole-pixel positions keep neighbouring repeats flush, with no seam.
   const startX = -Math.floor(mod(offsetX, span));
@@ -216,6 +218,10 @@ const drawBackground = (ctx, game, time) => {
     );
   });
   ctx.restore();
+
+  // The sky is scenery: a dark veil keeps it quieter than the planets.
+  ctx.fillStyle = SKY_VEIL;
+  ctx.fillRect(0, 0, w, h);
 
   // At speed the stars stretch into streaks along the direction of travel.
   const speed = Math.hypot(ship.vx, ship.vy);
@@ -367,6 +373,27 @@ const drawBeacon = (ctx, body, x, y, time) => {
   ctx.fill();
 };
 
+// Name plate under each stop: solid enough to read over anything.
+const drawBodyLabel = (ctx, body, x, top, visited) => {
+  const accent = visited ? GREEN : GOLD;
+  ctx.textAlign = "center";
+  ctx.font = `700 18px ${BODY_FONT}`;
+  const width = Math.max(ctx.measureText(body.name).width + 32, 120);
+  const height = 58;
+
+  ctx.fillStyle = "rgba(8, 10, 26, 0.88)";
+  ctx.fillRect(x - width / 2, top, width, height);
+  ctx.strokeStyle = `rgba(${accent}, 0.55)`;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x - width / 2, top, width, height);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(body.name, x, top + 45);
+  ctx.font = `10px ${PIXEL_FONT}`;
+  ctx.fillStyle = `rgb(${accent})`;
+  ctx.fillText(body.label, x, top + 22);
+};
+
 const drawBody = (ctx, game, body, point, time) => {
   const { w, h } = game.view;
   const reach = body.dock + 40;
@@ -384,12 +411,26 @@ const drawBody = (ctx, game, body, point, time) => {
   const active = game.activeId === body.id;
   const visited = game.visited.has(body.id);
 
-  const halo = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2);
-  halo.addColorStop(0, `hsla(${body.hue}, 85%, 62%, ${active ? 0.42 : 0.24})`);
-  halo.addColorStop(1, `hsla(${body.hue}, 85%, 62%, 0)`);
+  // A pocket of dark, empty space around each stop, so the planet and its
+  // label never compete with the nebula behind them.
+  const clearing = ctx.createRadialGradient(x, y, r, x, y, body.dock + 40);
+  clearing.addColorStop(0, "rgba(4, 5, 16, 0.78)");
+  clearing.addColorStop(0.6, "rgba(4, 5, 16, 0.5)");
+  clearing.addColorStop(1, "rgba(4, 5, 16, 0)");
+  ctx.fillStyle = clearing;
+  ctx.beginPath();
+  ctx.arc(x, y, body.dock + 40, 0, TAU);
+  ctx.fill();
+
+  // Atmosphere: a tight bright rim that fades into a wide soft glow.
+  const pulse = active ? 0.06 * Math.sin(time * 2.2) : 0;
+  const halo = ctx.createRadialGradient(x, y, r * 0.9, x, y, r * 2.4);
+  halo.addColorStop(0, `hsla(${body.hue}, 95%, 72%, ${(active ? 0.7 : 0.5) + pulse})`);
+  halo.addColorStop(0.18, `hsla(${body.hue}, 90%, 64%, ${active ? 0.34 : 0.22})`);
+  halo.addColorStop(1, `hsla(${body.hue}, 85%, 60%, 0)`);
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(x, y, r * 2, 0, TAU);
+  ctx.arc(x, y, r * 2.4, 0, TAU);
   ctx.fill();
 
   if (body.kind === "contact") drawBeacon(ctx, body, x, y, time);
@@ -409,13 +450,7 @@ const drawBody = (ctx, game, body, point, time) => {
   ctx.stroke();
   ctx.restore();
 
-  ctx.textAlign = "center";
-  ctx.font = `9px ${PIXEL_FONT}`;
-  ctx.fillStyle = visited ? `rgba(${GREEN}, 0.95)` : `rgba(${GOLD}, 0.95)`;
-  ctx.fillText(body.label, x, y + r + 36);
-  ctx.font = `600 15px ${BODY_FONT}`;
-  ctx.fillStyle = "#e8ecff";
-  ctx.fillText(body.name, x, y + r + 58);
+  drawBodyLabel(ctx, body, x, y + r + 26, visited);
 };
 
 const drawTrail = (ctx, game, toScreen) => {
