@@ -1,5 +1,6 @@
 import { bodies, routes, worldBounds } from "./world";
 import { isDesktopView, TRAIL_LIFETIME } from "./engine";
+import { KNIGHT_HEIGHT, KNIGHT_ROWS, KNIGHT_WIDTH } from "@/lib/knightSprite";
 import {
   createGalaxySprite,
   createNebulaTile,
@@ -350,27 +351,89 @@ const drawPlanet = (ctx, body, x, y, time) => {
   }
 };
 
-// The contact stop is a beacon, not a planet: a bright core sending out rings.
-const drawBeacon = (ctx, body, x, y, time) => {
-  const { radius: r, hue } = body;
+// The contact stop is a black hole: a dark disc wrapped in a glowing
+// accretion disk, brighter on the side spinning toward the viewer.
+const DISK_TILT = -0.22;
+const DISK_SQUASH = 0.3; // how edge-on the disk is seen
+const DISK_BANDS = [
+  { reach: 2.45, width: 0.1, alpha: 0.35 },
+  { reach: 2.1, width: 0.2, alpha: 0.6 },
+  { reach: 1.75, width: 0.22, alpha: 0.85 },
+  { reach: 1.42, width: 0.2, alpha: 1 },
+];
 
-  for (let ring = 0; ring < 3; ring++) {
-    const phase = (time * 0.45 + ring / 3) % 1;
-    ctx.strokeStyle = `hsla(${hue}, 90%, 70%, ${(1 - phase) * 0.7})`;
-    ctx.lineWidth = 2;
+const diskGradient = (ctx, r, alpha) => {
+  const gradient = ctx.createLinearGradient(-r * 2.5, 0, r * 2.5, 0);
+  gradient.addColorStop(0, `rgba(255, 244, 214, ${alpha})`);
+  gradient.addColorStop(0.35, `rgba(255, 186, 92, ${alpha})`);
+  gradient.addColorStop(0.7, `rgba(240, 110, 48, ${alpha * 0.8})`);
+  gradient.addColorStop(1, `rgba(150, 40, 30, ${alpha * 0.45})`);
+  return gradient;
+};
+
+// Drawn in two halves so the hole can sit between them.
+const drawDiskHalf = (ctx, r, time, front) => {
+  const start = front ? 0 : Math.PI;
+  DISK_BANDS.forEach((band) => {
+    ctx.strokeStyle = diskGradient(ctx, r, band.alpha * (front ? 1 : 0.75));
+    ctx.lineWidth = r * band.width;
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.5 + phase * r * 1.7, 0, TAU);
+    ctx.ellipse(0, 0, r * band.reach, r * band.reach * DISK_SQUASH, 0, start, start + Math.PI);
     ctx.stroke();
-  }
+  });
 
-  const core = ctx.createRadialGradient(x, y, 0, x, y, r * 0.6);
-  core.addColorStop(0, "#ffffff");
-  core.addColorStop(0.5, `hsl(${hue}, 90%, 70%)`);
-  core.addColorStop(1, `hsl(${hue}, 80%, 35%)`);
-  ctx.fillStyle = core;
+  // Bright clumps of gas circling the hole, faster the closer in they are.
+  DISK_BANDS.forEach((band, i) => {
+    const angle = (time * (1.5 - i * 0.3) + i * 1.7) % TAU;
+    if (angle > Math.PI !== !front) return;
+    ctx.strokeStyle = "rgba(255, 250, 235, 0.8)";
+    ctx.lineWidth = r * 0.05;
+    ctx.beginPath();
+    ctx.ellipse(
+      0,
+      0,
+      r * band.reach,
+      r * band.reach * DISK_SQUASH,
+      0,
+      angle,
+      Math.min(angle + 0.45, front ? Math.PI : TAU)
+    );
+    ctx.stroke();
+  });
+};
+
+const drawBlackHole = (ctx, body, x, y, time) => {
+  const r = body.radius;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(DISK_TILT);
+  ctx.lineCap = "round";
+
+  drawDiskHalf(ctx, r, time, false);
+
+  // Light from the far side of the disk, bent up and over the hole.
+  const arc = ctx.createLinearGradient(-r * 1.3, 0, r * 1.3, 0);
+  arc.addColorStop(0, "rgba(255, 240, 205, 0.95)");
+  arc.addColorStop(0.55, "rgba(255, 170, 80, 0.85)");
+  arc.addColorStop(1, "rgba(200, 70, 40, 0.55)");
+  ctx.strokeStyle = arc;
+  ctx.lineWidth = r * 0.2;
+  ctx.shadowColor = "rgba(255, 170, 80, 0.9)";
+  ctx.shadowBlur = 22;
   ctx.beginPath();
-  ctx.arc(x, y, r * 0.6, 0, TAU);
+  ctx.arc(0, 0, r * 1.12, 0, TAU);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // The event horizon: nothing comes back out.
+  ctx.fillStyle = "#000000";
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.04, 0, TAU);
   ctx.fill();
+
+  drawDiskHalf(ctx, r, time, true);
+  ctx.restore();
 };
 
 // Name plate under each stop: solid enough to read over anything.
@@ -433,7 +496,7 @@ const drawBody = (ctx, game, body, point, time) => {
   ctx.arc(x, y, r * 2.4, 0, TAU);
   ctx.fill();
 
-  if (body.kind === "contact") drawBeacon(ctx, body, x, y, time);
+  if (body.kind === "contact") drawBlackHole(ctx, body, x, y, time);
   else drawPlanet(ctx, body, x, y, time);
 
   // Slowly turning dock ring: gold while docked, green once visited.
@@ -469,52 +532,76 @@ const drawTrail = (ctx, game, toScreen) => {
   });
 };
 
+// The pilot is the knight from the classic page, flying by jetpack.
+const KNIGHT_PIXEL = 3;
+const KNIGHT_COLORS = {
+  p: "#8b7cf6",
+  c: "#8b7cf6",
+  a: "#aab4c5",
+  A: "#647590",
+  d: "#0e1526",
+  g: `rgb(${GOLD})`,
+};
+
+let knightSprite = null;
+const getKnightSprite = () => {
+  if (!knightSprite) {
+    knightSprite = document.createElement("canvas");
+    knightSprite.width = KNIGHT_WIDTH * KNIGHT_PIXEL;
+    knightSprite.height = KNIGHT_HEIGHT * KNIGHT_PIXEL;
+    const pixels = knightSprite.getContext("2d");
+    KNIGHT_ROWS.forEach((row, py) => {
+      [...row].forEach((pixel, px) => {
+        if (pixel === ".") return;
+        pixels.fillStyle = KNIGHT_COLORS[pixel];
+        pixels.fillRect(
+          px * KNIGHT_PIXEL,
+          py * KNIGHT_PIXEL,
+          KNIGHT_PIXEL,
+          KNIGHT_PIXEL
+        );
+      });
+    });
+  }
+  return knightSprite;
+};
+
+const MAX_LEAN = 0.35; // radians
+
 const drawShip = (ctx, game, toScreen) => {
   const { ship } = game;
   const { x, y } = toScreen(ship);
+  const sprite = getKnightSprite();
+  const halfW = sprite.width / 2;
+  const halfH = sprite.height / 2;
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(ship.angle);
+  // Stays upright, leaning into sideways travel.
+  ctx.rotate(Math.max(-MAX_LEAN, Math.min(MAX_LEAN, ship.vx / 900)));
 
   if (ship.thrusting) {
-    const flame = 14 + Math.random() * 12;
+    const flame = 12 + Math.random() * 12;
     ctx.fillStyle = `rgba(${GOLD}, 0.9)`;
     ctx.beginPath();
-    ctx.moveTo(-6, -5);
-    ctx.lineTo(-6 - flame, 0);
-    ctx.lineTo(-6, 5);
+    ctx.moveTo(-7, halfH - 2);
+    ctx.lineTo(0, halfH + flame);
+    ctx.lineTo(7, halfH - 2);
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
     ctx.beginPath();
-    ctx.moveTo(-6, -2.5);
-    ctx.lineTo(-6 - flame * 0.5, 0);
-    ctx.lineTo(-6, 2.5);
+    ctx.moveTo(-3.5, halfH - 2);
+    ctx.lineTo(0, halfH + flame * 0.5);
+    ctx.lineTo(3.5, halfH - 2);
     ctx.closePath();
     ctx.fill();
   }
 
   ctx.shadowColor = "rgba(139, 124, 246, 0.95)";
-  ctx.shadowBlur = 18;
-  ctx.fillStyle = "#eef1ff";
-  ctx.beginPath();
-  ctx.moveTo(18, 0);
-  ctx.lineTo(-12, -11);
-  ctx.lineTo(-6, 0);
-  ctx.lineTo(-12, 11);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "#7c6cf0";
-  ctx.beginPath();
-  ctx.moveTo(9, 0);
-  ctx.lineTo(-2, -4);
-  ctx.lineTo(-2, 4);
-  ctx.closePath();
-  ctx.fill();
-
+  ctx.shadowBlur = 16;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(sprite, -halfW, -halfH);
   ctx.restore();
 };
 

@@ -31,8 +31,9 @@ const aboutBody = withDock({
   x: 0,
   y: 0,
   radius: 105,
-  // The home planet is an Earth-like world; the rest are gas giants
-  // (experience) and rocky worlds (projects).
+  // The home planet is an Earth-like world with the galaxy's only moon;
+  // the rest are gas giants (experience), rocky worlds (projects) and a
+  // black hole (contact).
   surface: "terran",
   hue: 212,
   seed: 7,
@@ -54,7 +55,7 @@ const experienceBodies = experiences.map((exp, i) =>
     hue: EXPERIENCE_HUES[i % EXPERIENCE_HUES.length],
     seed: 100 + i * 13,
     ring: i === 0,
-    moons: i % 2,
+    moons: 0,
   })
 );
 
@@ -71,7 +72,7 @@ const projectBodies = projects.map((project, i) =>
     hue: PROJECT_HUES[i % PROJECT_HUES.length],
     seed: 300 + i * 13,
     ring: false,
-    moons: (i + 1) % 2,
+    moons: 0,
   })
 );
 
@@ -82,7 +83,7 @@ const contactBody = withDock({
   name: "Get In Touch",
   ...polar(820, 270),
   radius: 50,
-  hue: 0,
+  hue: 28,
   ring: false,
   moons: 0,
 });

@@ -397,21 +397,6 @@
 .sprite-bob {
   animation: sprite-bob 1s steps(1) infinite;
 }
-/* The hero ship's engine flame flickers in length. */
-.ship-flame {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: ship-flame 0.18s steps(2, jump-none) infinite alternate;
-}
-@keyframes ship-flame {
-  from {
-    transform: scaleY(0.7);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
 @keyframes sprite-bob {
   0%,
   100% {
@@ -430,7 +415,6 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-twinkle,
   .sprite-bob,
-  .ship-flame,
   .blink {
     animation: none;
   }

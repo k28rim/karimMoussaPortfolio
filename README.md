@@ -6,7 +6,7 @@
   Save theme preference in local storage with beautiful transitions
 
 * 🚀 **Explorable Galaxy**
-  The site opens as a small space game: fly a ship between planets, one for each role, project, and section, and an info card opens as you dock. Steer with WASD or the arrow keys, hold the mouse or a finger to fly toward it, or click a planet to travel there
+  The site opens as a small space game: fly a jetpack knight between planets (one for each role and project, plus a black hole for contact), and an info card opens as you dock. Steer with WASD or the arrow keys, hold the mouse or a finger to fly toward it, or click a planet to travel there
 
 * 🎮 **Classic View**
   The same content as a scrolling page with a game-menu look, one click away. It opens by default for links to a section (e.g. `/#projects`) and for visitors who prefer reduced motion

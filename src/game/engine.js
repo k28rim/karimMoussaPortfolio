@@ -48,10 +48,11 @@ export const createGame = () => ({
   trail: [],
 });
 
-// Where the ship parks next to a planet: below and to the left of it.
+// Where the ship parks next to a planet: to its left and a little below,
+// clear of the name plate underneath.
 const parkingSpot = (body) => {
-  const offset = (body.radius + 60) * 0.7;
-  return { x: body.x - offset, y: body.y + offset };
+  const offset = body.radius + 60;
+  return { x: body.x - offset * 0.92, y: body.y + offset * 0.3 };
 };
 
 // Where the camera wants to look. Before launch it frames the home planet
