@@ -49,7 +49,7 @@ const experienceBodies = experiences.map((exp, i) =>
     index: i,
     label: exp.incoming ? "INCOMING" : "EXPERIENCE",
     name: exp.company,
-    ...polar(950 + i * 380, -20 + i * 22),
+    ...polar(880 + i * 380, -32 + i * 22),
     radius: 70,
     surface: "gas",
     hue: EXPERIENCE_HUES[i % EXPERIENCE_HUES.length],

@@ -3,9 +3,10 @@ import { bodies, bodyById, SHIP_START, worldBounds } from "./world";
 // Game state and physics for the explorable galaxy. No React and no canvas
 // in here: stepGame() advances the simulation and the caller draws it.
 
-const THRUST = 1150; // units/s^2 under manual control
+const THRUST = 2800; // units/s^2 under manual control
 const MAX_SPEED = 640; // units/s under manual control
-const DRAG = 1.3; // higher stops the ship sooner after letting go
+const DRAG = 3.4; // higher stops the ship sooner after letting go
+const TURN_RATE = 24; // higher snaps the nose round to a new heading sooner
 const ORBIT_DRAG = 7; // drag while coasting inside a planet's dock ring
 const AUTOPILOT_SPEED = 1150;
 const AUTOPILOT_RESPONSE = 6;
@@ -178,7 +179,7 @@ const moveShip = (game, dt) => {
       Math.sin(target - ship.angle),
       Math.cos(target - ship.angle)
     );
-    ship.angle += delta * (1 - Math.exp(-10 * dt));
+    ship.angle += delta * (1 - Math.exp(-TURN_RATE * dt));
   }
 
   game.trail.forEach((point) => {
