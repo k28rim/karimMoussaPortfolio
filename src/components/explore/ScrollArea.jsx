@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 // How close to the bottom (px) still counts as "nothing more to read".
 const END_SLACK = 12;
@@ -35,12 +36,20 @@ export const ScrollArea = ({ className, children }) => {
 
   const scrollDown = () => {
     const scroller = scrollerRef.current;
-    scroller.scrollBy({ top: scroller.clientHeight * 0.8, behavior: "smooth" });
+    // Aim for an exact position, never past the last line, so the scroll
+    // cannot overshoot and bounce into empty space.
+    const end = scroller.scrollHeight - scroller.clientHeight;
+    const next = scroller.scrollTop + scroller.clientHeight * 0.8;
+    scroller.scrollTo({
+      // Close enough to the end: go all the way rather than leave a sliver.
+      top: end - next < scroller.clientHeight * 0.25 ? end : next,
+      behavior: "smooth",
+    });
   };
 
   return (
     <div className="relative flex min-h-0 flex-col">
-      <div ref={scrollerRef} className={className}>
+      <div ref={scrollerRef} className={cn("overscroll-none", className)}>
         <div>{children}</div>
       </div>
 

@@ -35,6 +35,22 @@ export const SpaceExplorer = ({ onOpenClassic }) => {
   const [visitedCount, setVisitedCount] = useState(0);
   const [dismissedId, setDismissedId] = useState(null);
 
+  // The galaxy fills the screen, so the page behind it must not scroll or
+  // rubber-band when a swipe reaches the end of an info card.
+  useEffect(() => {
+    const { style } = document.documentElement;
+    const previous = {
+      overflow: style.overflow,
+      overscrollBehavior: style.overscrollBehavior,
+    };
+    style.overflow = "hidden";
+    style.overscrollBehavior = "none";
+    return () => {
+      style.overflow = previous.overflow;
+      style.overscrollBehavior = previous.overscrollBehavior;
+    };
+  }, []);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
