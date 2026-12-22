@@ -4,13 +4,25 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 
+const HOME_HREF = "#hero";
+
 const navItems = [
-  { name: "Home", href: "#hero" },
+  { name: "Home", href: HOME_HREF },
   { name: "About", href: "#about" },
   { name: "Experience", href: "#experience" },
   { name: "Projects", href: "#projects" },
   { name: "Contact", href: "#contact" },
 ];
+
+// "Home" scrolls to the top and drops the #section from the address bar,
+// rather than leaving the page at /#hero.
+const goHome = (event) => {
+  event.preventDefault();
+  window.history.replaceState(null, "", window.location.pathname);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+const isHome = (item) => item.href === HOME_HREF;
 
 export const Navbar = ({ onExplore }) => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -56,7 +68,11 @@ export const Navbar = ({ onExplore }) => {
       )}
     >
       <div className="container flex items-center justify-between gap-6">
-        <a className="flex items-center gap-3 font-pixel" href="#hero">
+        <a
+          className="flex items-center gap-3 font-pixel"
+          href="/"
+          onClick={goHome}
+        >
           <span className="text-xs text-foreground">KARIM</span>
           <span className="hidden sm:inline-block px-2 py-1.5 text-[9px] text-accent border-2 border-accent">
             {levelLabel}
@@ -70,7 +86,8 @@ export const Navbar = ({ onExplore }) => {
             return (
               <a
                 key={item.href}
-                href={item.href}
+                href={isHome(item) ? "/" : item.href}
+                onClick={isHome(item) ? goHome : undefined}
                 className={cn(
                   "font-pixel text-[10px] uppercase transition-colors duration-200",
                   isActive
@@ -142,9 +159,12 @@ export const Navbar = ({ onExplore }) => {
             {navItems.map((item) => (
               <a
                 key={item.href}
-                href={item.href}
+                href={isHome(item) ? "/" : item.href}
                 className="text-foreground/80 hover:text-accent transition-colors duration-300"
-                onClick={() => setIsMenuOpen(false)}
+                onClick={(event) => {
+                  if (isHome(item)) goHome(event);
+                  setIsMenuOpen(false);
+                }}
               >
                 {item.name}
               </a>
