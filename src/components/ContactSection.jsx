@@ -1,6 +1,7 @@
 import { Linkedin, Mail, MapPin, Phone, Send, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { profile } from "@/data/profile";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -62,10 +63,10 @@ export const ContactSection = () => {
                 <div>
                   <h4 className="font-medium">Email</h4>
                   <a
-                    href="mailto:kmoussaw@uwaterloo.ca"
+                    href={`mailto:${profile.email}`}
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
-                    kmoussaw@uwaterloo.ca
+                    {profile.email}
                   </a>
                 </div>
               </div>
@@ -78,10 +79,10 @@ export const ContactSection = () => {
                 <div>
                   <h4 className="font-medium">Phone</h4>
                   <a
-                    href="tel:+16473253035"
+                    href={profile.phone.href}
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
-                    +1 (647) 325-3035
+                    {profile.phone.display}
                   </a>
                 </div>
               </div>
@@ -93,7 +94,7 @@ export const ContactSection = () => {
                 </div>
                 <div>
                   <h4 className="font-medium">Location</h4>
-                  <span className="text-muted-foreground">Toronto, ON, Canada</span>
+                  <span className="text-muted-foreground">{profile.location}</span>
                 </div>
               </div>
             </div>
@@ -102,7 +103,7 @@ export const ContactSection = () => {
               <h4 className="font-medium mb-4">Connect With Me</h4>
               <div className="flex space-x-4">
                 <a
-                  href="https://www.linkedin.com/in/karimmoussauw/"
+                  href={profile.linkedin}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"

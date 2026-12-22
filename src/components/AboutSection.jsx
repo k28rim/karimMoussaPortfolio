@@ -1,6 +1,7 @@
 import { Briefcase, Code, Download, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { skillStats } from "@/lib/character";
+import { profile } from "@/data/profile";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -37,25 +38,17 @@ export const AboutSection = () => {
           <Reveal className="lg:col-span-3">
             <div className="pixel-panel p-6 md:p-8 space-y-5">
               <p className="font-pixel text-[10px] text-muted-foreground">BIO</p>
-              <h3 className="text-2xl font-semibold">
-                Waterloo ECE Student & Full-Stack Developer
-              </h3>
+              <h3 className="text-2xl font-semibold">{profile.headline}</h3>
 
               <p className="text-muted-foreground leading-relaxed">
-                I build full-stack apps with React + Tailwind on the front and
-                Node.js/Express or Python on the back, working with
-                PostgreSQL/MySQL and MongoDB, integrating REST APIs, and
-                shipping with Docker to AWS using Git/GitHub.
+                {profile.bio}
               </p>
 
               <div className="flex flex-wrap gap-5 pt-3">
                 <a href="#contact" className="pixel-button">
                   Get In Touch
                 </a>
-                <a
-                  href="Karim_Moussa_Resume_External.pdf"
-                  className="pixel-button-ghost"
-                >
+                <a href={profile.resume} className="pixel-button-ghost">
                   <Download size={14} aria-hidden="true" />
                   Download Resume
                 </a>

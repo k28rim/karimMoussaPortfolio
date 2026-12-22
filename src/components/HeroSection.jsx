@@ -2,13 +2,8 @@ import { ArrowDown } from "lucide-react";
 import { Typewriter } from "./Typewriter";
 import { PixelAvatar } from "./PixelAvatar";
 import { projects } from "@/data/projects";
+import { profile } from "@/data/profile";
 import { internshipsCompleted, levelLabel } from "@/lib/character";
-
-const CLASS_TITLES = [
-  "Full-Stack Developer",
-  "ECE @ UWaterloo",
-  "Data & Automation Builder",
-];
 
 const quickStats = [
   { label: "Internships completed", value: internshipsCompleted },
@@ -48,7 +43,7 @@ export const HeroSection = () => {
               Hi, I&apos;m
             </span>
             <span className="text-gradient text-5xl md:text-7xl">
-              Karim Moussa
+              {profile.name}
             </span>
           </h1>
 
@@ -56,13 +51,11 @@ export const HeroSection = () => {
             <span className="font-pixel text-[10px] text-muted-foreground mr-3 align-middle">
               CLASS
             </span>
-            <Typewriter words={CLASS_TITLES} />
+            <Typewriter words={profile.titles} />
           </p>
 
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto md:mx-0 opacity-0 animate-fade-in-delay-3">
-            Welcome! I’m an Electrical Engineering student at the University of
-            Waterloo with a passion for building software that blends data,
-            automation, and design into impactful solutions.
+            {profile.intro}
           </p>
 
           <div className="flex flex-wrap gap-5 justify-center md:justify-start pt-2 opacity-0 animate-fade-in-delay-4">

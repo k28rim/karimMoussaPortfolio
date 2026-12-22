@@ -12,7 +12,7 @@ const navItems = [
   { name: "Contact", href: "#contact" },
 ];
 
-export const Navbar = () => {
+export const Navbar = ({ onExplore }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -58,7 +58,7 @@ export const Navbar = () => {
       <div className="container flex items-center justify-between gap-6">
         <a className="flex items-center gap-3 font-pixel" href="#hero">
           <span className="text-xs text-foreground">KARIM</span>
-          <span className="px-2 py-1.5 text-[9px] text-accent border-2 border-accent">
+          <span className="hidden sm:inline-block px-2 py-1.5 text-[9px] text-accent border-2 border-accent">
             {levelLabel}
           </span>
         </a>
@@ -107,6 +107,15 @@ export const Navbar = () => {
               {Math.round(progress)}%
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={onExplore}
+            className="font-pixel text-[9px] uppercase px-3 py-2.5 border-2 border-accent text-accent
+                       hover:bg-accent hover:text-background transition-colors"
+          >
+            Explore
+          </button>
 
           <ThemeToggle />
 

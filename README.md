@@ -5,8 +5,11 @@
 * 🌑 **Light/Dark Mode Toggle**
   Save theme preference in local storage with beautiful transitions
 
-* 🎮 **RPG Character Sheet Theme**
-  Pixel-art avatar, game-menu panels, and "achievement unlocked" popups as you scroll
+* 🚀 **Explorable Galaxy**
+  The site opens as a small space game: fly a ship between planets, one for each role, project, and section, and an info card opens as you dock. Steer with WASD or the arrow keys, hold the mouse or a finger to fly toward it, or click a planet to travel there
+
+* 🎮 **Classic View**
+  The same content as a scrolling page with a game-menu look, one click away. It opens by default for links to a section (e.g. `/#projects`) and for visitors who prefer reduced motion
 
 * 💫 **Animated Background**
   Twinkling stars and shooting stars behind the page

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { projects } from "@/data/projects";
+import { profile } from "@/data/profile";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
@@ -71,7 +72,7 @@ export const ProjectsSection = () => {
           <a
             className="pixel-button group/btn"
             target="_blank"
-            href="https://github.com/k28rim"
+            href={profile.github}
             rel="noreferrer"
           >
             Check My Github
