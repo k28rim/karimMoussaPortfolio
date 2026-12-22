@@ -1,5 +1,12 @@
 import { bodies, routes, worldBounds } from "./world";
 import { isDesktopView, TRAIL_LIFETIME } from "./engine";
+import {
+  createGalaxySprite,
+  createNebulaTile,
+  createPlanetSprite,
+  createStarTile,
+  PLANET_SPRITE_SCALE,
+} from "./textures";
 
 // Canvas drawing for the explorable galaxy. Everything here is read-only
 // with respect to the game state: renderGame() draws one frame of it.
@@ -7,19 +14,94 @@ import { isDesktopView, TRAIL_LIFETIME } from "./engine";
 const TAU = Math.PI * 2;
 const PIXEL_FONT = '"Press Start 2P", ui-monospace, monospace';
 const BODY_FONT = "Inter, system-ui, sans-serif";
-const SPACE_COLOR = "#050714";
+const SPACE_TOP = "#02030a";
+const SPACE_BOTTOM = "#0a0b1e";
 const GOLD = "250, 204, 21";
 const GREEN = "74, 222, 128";
 
-const STAR_LAYERS = [
-  { count: 70, parallax: 0.08, size: 1, alpha: 0.45 },
-  { count: 50, parallax: 0.18, size: 1.5, alpha: 0.7 },
-  { count: 30, parallax: 0.32, size: 2.2, alpha: 0.95 },
+// The sky is built from layers that slide at different speeds as the camera
+// moves (parallax): the slower a layer, the further away it feels.
+
+// Glowing gas clouds. `span` is how wide one repeat is drawn on screen.
+const NEBULA_LAYERS = [
+  {
+    size: 512,
+    seed: 11,
+    span: 2200,
+    parallax: 0.05,
+    palette: {
+      a: [64, 50, 176],
+      b: [24, 110, 158],
+      hot: [222, 132, 226],
+      opacity: 0.8,
+    },
+  },
+  {
+    size: 512,
+    seed: 29,
+    span: 3100,
+    parallax: 0.12,
+    palette: {
+      a: [158, 46, 116],
+      b: [76, 54, 178],
+      hot: [255, 178, 138],
+      opacity: 0.65,
+    },
+  },
 ];
 
-// Star positions are fractions of the viewport, so they wrap around the
+// Fixed stars, drawn once into tiles.
+const STAR_TILES = [
+  { size: 1024, seed: 3, parallax: 0.03, counts: { faint: 900, soft: 40, bright: 0 } },
+  { size: 1024, seed: 5, parallax: 0.08, counts: { faint: 350, soft: 60, bright: 5 } },
+];
+
+// Distant spiral galaxies. They barely move, like landmarks in the sky.
+const GALAXIES = [
+  {
+    x: 400,
+    y: -3150,
+    size: 560,
+    tilt: -0.5,
+    squash: 0.45,
+    seed: 41,
+    options: {
+      arms: 2,
+      twist: 5.2,
+      coreColor: [255, 232, 190],
+      armColor: [170, 200, 255],
+      knotColor: [255, 120, 170],
+    },
+  },
+  {
+    x: 7200,
+    y: 3900,
+    size: 300,
+    tilt: 0.7,
+    squash: 0.34,
+    seed: 77,
+    options: {
+      arms: 3,
+      twist: 4.2,
+      coreColor: [255, 214, 170],
+      armColor: [214, 180, 255],
+      knotColor: [120, 220, 255],
+    },
+  },
+];
+const GALAXY_PARALLAX = 0.1;
+const GALAXY_TEXTURE_SIZE = 640;
+
+// A few moving stars on top: they twinkle, and stretch into streaks at speed.
+const DRIFT_LAYERS = [
+  { count: 36, parallax: 0.14, size: 1, alpha: 0.5 },
+  { count: 30, parallax: 0.22, size: 1.5, alpha: 0.75 },
+  { count: 22, parallax: 0.34, size: 2.2, alpha: 0.95 },
+];
+
+// Positions are fractions of the viewport, so these stars wrap around the
 // screen as the camera moves and never run out.
-const STARS = STAR_LAYERS.flatMap((layer) =>
+const DRIFT_STARS = DRIFT_LAYERS.flatMap((layer) =>
   Array.from({ length: layer.count }, () => ({
     x: Math.random(),
     y: Math.random(),
@@ -29,48 +111,123 @@ const STARS = STAR_LAYERS.flatMap((layer) =>
   }))
 );
 
-const NEBULAE = [
-  { x: -500, y: -450, radius: 900, hue: 265 },
-  { x: 1500, y: 350, radius: 1000, hue: 199 },
-  { x: -1400, y: 300, radius: 900, hue: 187 },
-  { x: 1000, y: 1900, radius: 950, hue: 330 },
-  { x: 200, y: -1300, radius: 800, hue: 225 },
-];
-const NEBULA_PARALLAX = 0.5;
-
 const mod = (value, size) => ((value % size) + size) % size;
+
+// The artwork takes a moment to generate, so it is built one piece per
+// frame (stars first, then galaxies, then the nebulae) rather than freezing
+// the page while everything is made at once.
+const backdrop = { starTiles: [], galaxies: [], nebulae: [] };
+const pendingArt = [
+  ...STAR_TILES.map((layer) => () => {
+    backdrop.starTiles.push({
+      ...layer,
+      tile: createStarTile(layer.size, layer.seed, layer.counts),
+    });
+  }),
+  ...GALAXIES.map((galaxy) => () => {
+    backdrop.galaxies.push({
+      ...galaxy,
+      sprite: createGalaxySprite(GALAXY_TEXTURE_SIZE, galaxy.seed, galaxy.options),
+    });
+  }),
+  ...NEBULA_LAYERS.map((layer) => () => {
+    backdrop.nebulae.push({
+      ...layer,
+      tile: createNebulaTile(layer.size, layer.seed, layer.palette),
+    });
+  }),
+];
+const buildNextArt = () => {
+  const build = pendingArt.shift();
+  if (build) build();
+};
+
+const planetSprites = new Map();
+const getPlanetSprite = (body) => {
+  if (!planetSprites.has(body.id)) {
+    planetSprites.set(body.id, createPlanetSprite(body.radius, body));
+  }
+  return planetSprites.get(body.id);
+};
+
+// Repeat a tile across the whole view, shifted by the camera.
+const drawTiled = (ctx, tile, span, offsetX, offsetY, view) => {
+  // Whole-pixel positions keep neighbouring repeats flush, with no seam.
+  const startX = -Math.floor(mod(offsetX, span));
+  const startY = -Math.floor(mod(offsetY, span));
+  for (let x = startX; x < view.w; x += span) {
+    for (let y = startY; y < view.h; y += span) {
+      ctx.drawImage(tile, x, y, span, span);
+    }
+  }
+};
+
+const drawGalaxy = (ctx, galaxy, view, cam) => {
+  const x = (galaxy.x - cam.x) * GALAXY_PARALLAX + view.w / 2;
+  const y = (galaxy.y - cam.y) * GALAXY_PARALLAX + view.h / 2;
+  const reach = galaxy.size / 2;
+  if (x + reach < 0 || x - reach > view.w) return;
+  if (y + reach < 0 || y - reach > view.h) return;
+
+  // Tilting and squashing the face-on sprite makes it look seen at an angle.
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(galaxy.tilt);
+  ctx.scale(1, galaxy.squash);
+  ctx.drawImage(galaxy.sprite, -reach, -reach, galaxy.size, galaxy.size);
+  ctx.restore();
+};
 
 const drawBackground = (ctx, game, time) => {
   const { view, cam, ship } = game;
   const { w, h } = view;
+  buildNextArt();
+  const { nebulae, starTiles, galaxies } = backdrop;
 
-  ctx.fillStyle = SPACE_COLOR;
+  const space = ctx.createLinearGradient(0, 0, 0, h);
+  space.addColorStop(0, SPACE_TOP);
+  space.addColorStop(1, SPACE_BOTTOM);
+  ctx.fillStyle = space;
   ctx.fillRect(0, 0, w, h);
 
-  NEBULAE.forEach((nebula) => {
-    const x = (nebula.x - cam.x) * NEBULA_PARALLAX + w / 2;
-    const y = (nebula.y - cam.y) * NEBULA_PARALLAX + h / 2;
-    const r = nebula.radius;
-    if (x + r < 0 || x - r > w || y + r < 0 || y - r > h) return;
-
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, r);
-    gradient.addColorStop(0, `hsla(${nebula.hue}, 80%, 55%, 0.17)`);
-    gradient.addColorStop(1, `hsla(${nebula.hue}, 80%, 55%, 0)`);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  starTiles.forEach((layer) => {
+    drawTiled(
+      ctx,
+      layer.tile,
+      layer.size,
+      cam.x * layer.parallax,
+      cam.y * layer.parallax,
+      view
+    );
   });
+
+  // "screen" lets overlapping light add up without washing out to white.
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  galaxies.forEach((galaxy) => drawGalaxy(ctx, galaxy, view, cam));
+  nebulae.forEach((layer) => {
+    drawTiled(
+      ctx,
+      layer.tile,
+      layer.span,
+      cam.x * layer.parallax,
+      cam.y * layer.parallax,
+      view
+    );
+  });
+  ctx.restore();
 
   // At speed the stars stretch into streaks along the direction of travel.
   const speed = Math.hypot(ship.vx, ship.vy);
   const streak = speed > 380 ? (speed - 380) * 0.05 : 0;
 
-  STARS.forEach((star) => {
+  DRIFT_STARS.forEach((star) => {
     const { parallax, size, alpha } = star.layer;
     const x = mod(star.x * w - cam.x * parallax, w);
     const y = mod(star.y * h - cam.y * parallax, h);
     const opacity =
       alpha * (0.65 + 0.35 * Math.sin(time * star.twinkle + star.phase));
-    const color = `rgba(205, 218, 255, ${opacity.toFixed(3)})`;
+    const color = `rgba(215, 226, 255, ${opacity.toFixed(3)})`;
 
     if (streak > 0) {
       const length = streak * parallax * 5;
@@ -85,6 +242,20 @@ const drawBackground = (ctx, game, time) => {
       ctx.fillRect(x, y, size, size);
     }
   });
+
+  // Darken the corners a little, like a photograph.
+  const vignette = ctx.createRadialGradient(
+    w / 2,
+    h / 2,
+    Math.min(w, h) * 0.35,
+    w / 2,
+    h / 2,
+    Math.hypot(w, h) / 2
+  );
+  vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+  vignette.addColorStop(1, "rgba(0, 0, 0, 0.5)");
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, w, h);
 };
 
 const drawRoutes = (ctx, toScreen, time) => {
@@ -104,72 +275,72 @@ const drawRoutes = (ctx, toScreen, time) => {
   ctx.restore();
 };
 
+// Saturn-style rings: a few bands of different width and brightness.
+const RING_BANDS = [
+  { reach: 1.5, width: 7, alpha: 0.55 },
+  { reach: 1.68, width: 3, alpha: 0.8 },
+  { reach: 1.86, width: 6, alpha: 0.4 },
+];
+
+// Drawn in two halves so the planet can sit between them.
 const drawRingHalf = (ctx, body, x, y, front) => {
-  ctx.strokeStyle = `hsla(${body.hue}, 70%, 80%, ${front ? 0.8 : 0.45})`;
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.ellipse(
+  RING_BANDS.forEach((band) => {
+    const alpha = band.alpha * (front ? 1 : 0.6);
+    ctx.strokeStyle = `hsla(${body.hue}, 45%, 82%, ${alpha})`;
+    ctx.lineWidth = band.width;
+    ctx.beginPath();
+    ctx.ellipse(
+      x,
+      y,
+      body.radius * band.reach,
+      body.radius * band.reach * 0.28,
+      -0.35,
+      front ? 0 : Math.PI,
+      front ? Math.PI : TAU
+    );
+    ctx.stroke();
+  });
+};
+
+const drawMoon = (ctx, x, y, radius) => {
+  // Lit from the upper left, like the planets.
+  const surface = ctx.createRadialGradient(
+    x - radius * 0.4,
+    y - radius * 0.45,
+    radius * 0.1,
     x,
     y,
-    body.radius * 1.75,
-    body.radius * 0.5,
-    -0.35,
-    front ? 0 : Math.PI,
-    front ? Math.PI : TAU
+    radius
   );
-  ctx.stroke();
+  surface.addColorStop(0, "#f1f3f8");
+  surface.addColorStop(0.6, "#9aa1b5");
+  surface.addColorStop(1, "#23273a");
+  ctx.fillStyle = surface;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, TAU);
+  ctx.fill();
 };
 
 const drawPlanet = (ctx, body, x, y, time) => {
-  const { radius: r, hue } = body;
+  const r = body.radius;
 
   if (body.ring) drawRingHalf(ctx, body, x, y, false);
 
-  // Lit from the upper left.
-  const surface = ctx.createRadialGradient(
-    x - r * 0.4,
-    y - r * 0.45,
-    r * 0.05,
-    x,
-    y,
-    r * 1.05
-  );
-  surface.addColorStop(0, `hsl(${hue}, 90%, 82%)`);
-  surface.addColorStop(0.45, `hsl(${hue}, 72%, 56%)`);
-  surface.addColorStop(1, `hsl(${hue}, 65%, 14%)`);
-  ctx.fillStyle = surface;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fill();
-
-  // Cloud bands, clipped to the disc.
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.clip();
-  ctx.fillStyle = `hsla(${hue}, 60%, 18%, 0.24)`;
-  body.bands.forEach((band) => {
-    ctx.beginPath();
-    ctx.ellipse(x, y + band.offset * r, r * 1.15, band.height * r, -0.2, 0, TAU);
-    ctx.fill();
-  });
-  ctx.restore();
+  const sprite = getPlanetSprite(body);
+  const size = sprite.width / PLANET_SPRITE_SCALE;
+  ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
 
   if (body.ring) drawRingHalf(ctx, body, x, y, true);
 
   for (let moon = 0; moon < body.moons; moon++) {
     const angle = time * (0.35 + moon * 0.2) + moon * 2.4;
     const orbit = r * 1.6 + moon * 18;
-    ctx.fillStyle = `hsl(${hue}, 40%, 82%)`;
-    ctx.beginPath();
-    ctx.arc(
+    drawMoon(
+      ctx,
       x + Math.cos(angle) * orbit,
       y + Math.sin(angle) * orbit * 0.45,
-      5 + moon * 2,
-      0,
-      TAU
+      6 + moon * 2
     );
-    ctx.fill();
   }
 };
 
@@ -213,12 +384,12 @@ const drawBody = (ctx, game, body, point, time) => {
   const active = game.activeId === body.id;
   const visited = game.visited.has(body.id);
 
-  const halo = ctx.createRadialGradient(x, y, r * 0.7, x, y, r * 2.4);
-  halo.addColorStop(0, `hsla(${body.hue}, 85%, 62%, ${active ? 0.5 : 0.3})`);
+  const halo = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2);
+  halo.addColorStop(0, `hsla(${body.hue}, 85%, 62%, ${active ? 0.42 : 0.24})`);
   halo.addColorStop(1, `hsla(${body.hue}, 85%, 62%, 0)`);
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(x, y, r * 2.4, 0, TAU);
+  ctx.arc(x, y, r * 2, 0, TAU);
   ctx.fill();
 
   if (body.kind === "contact") drawBeacon(ctx, body, x, y, time);

@@ -10,7 +10,6 @@ import {
 import { experiences } from "@/data/experiences";
 import { projects } from "@/data/projects";
 import { profile } from "@/data/profile";
-import { skillStats } from "@/lib/character";
 
 // What the info card shows for each kind of stop in the galaxy.
 
@@ -22,22 +21,14 @@ const AboutPanel = () => (
     <h2 className="text-2xl font-bold leading-tight">{profile.headline}</h2>
     <p className="text-muted-foreground leading-relaxed">{profile.bio}</p>
 
-    <div>
-      <p className="font-pixel text-[9px] text-muted-foreground mb-3">
-        MOST USED
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {skillStats.map((skill) => (
-          <span key={skill.name} className={CHIP}>
-            {skill.name}{" "}
-            <span className="text-accent font-semibold">x{skill.count}</span>
-          </span>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground mt-3">
-        Counts are the roles and projects where I used each skill.
-      </p>
-    </div>
+    <ul className="space-y-3">
+      {profile.highlights.map((item) => (
+        <li key={item.id} className="border-l-2 border-accent pl-4">
+          <h3 className="font-semibold">{item.title}</h3>
+          <p className="text-sm text-muted-foreground">{item.description}</p>
+        </li>
+      ))}
+    </ul>
 
     <div className="flex flex-wrap items-center gap-x-5 gap-y-4 pt-1">
       <a href={profile.resume} className="pixel-button">

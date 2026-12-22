@@ -21,12 +21,6 @@ const polar = (distance, degrees) => {
   };
 };
 
-const bandsFor = (seed) => [
-  { offset: -0.45 + (seed % 3) * 0.06, height: 0.1 },
-  { offset: 0.05 + (seed % 2) * 0.1, height: 0.16 },
-  { offset: 0.55 - (seed % 3) * 0.05, height: 0.09 },
-];
-
 const withDock = (body) => ({ ...body, dock: body.radius + DOCK_MARGIN });
 
 const aboutBody = withDock({
@@ -37,10 +31,13 @@ const aboutBody = withDock({
   x: 0,
   y: 0,
   radius: 105,
-  hue: 250,
-  ring: true,
-  moons: 2,
-  bands: bandsFor(1),
+  // The home planet is an Earth-like world; the rest are gas giants
+  // (experience) and rocky worlds (projects).
+  surface: "terran",
+  hue: 212,
+  seed: 7,
+  ring: false,
+  moons: 1,
 });
 
 // Most recent role sits closest to the home planet; older roles spiral out.
@@ -53,10 +50,11 @@ const experienceBodies = experiences.map((exp, i) =>
     name: exp.company,
     ...polar(950 + i * 380, -20 + i * 22),
     radius: 70,
+    surface: "gas",
     hue: EXPERIENCE_HUES[i % EXPERIENCE_HUES.length],
+    seed: 100 + i * 13,
     ring: i === 0,
     moons: i % 2,
-    bands: bandsFor(i),
   })
 );
 
@@ -69,10 +67,11 @@ const projectBodies = projects.map((project, i) =>
     name: project.title,
     ...polar(950 + i * 420, 160 + i * 24),
     radius: 64,
+    surface: "rocky",
     hue: PROJECT_HUES[i % PROJECT_HUES.length],
+    seed: 300 + i * 13,
     ring: false,
     moons: (i + 1) % 2,
-    bands: bandsFor(i + 2),
   })
 );
 
@@ -86,7 +85,6 @@ const contactBody = withDock({
   hue: 0,
   ring: false,
   moons: 0,
-  bands: [],
 });
 
 // Also the order of the guided tour ("Next stop").

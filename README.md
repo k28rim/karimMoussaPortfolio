@@ -18,7 +18,7 @@
   Desktop and mobile menus, with an XP bar that fills as you scroll
 
 * 👨‍💻 **Hero & About Sections**
-  Character card, bio, and skill stats counted from the roles and projects that used each skill
+  Character card, bio, and three highlight cards for what I build
 
 * 📜 **Quest Log**
   Work experience as a list of completed and incoming quests

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
-@theme {
+/* "inline" makes each utility read the --background, --foreground, etc.
+   tokens where it is used, so a .dark wrapper deeper in the page (the
+   galaxy view is always dark) gets dark colours even in light mode. */
+@theme inline {
   --color-border: hsl(var(--border));
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
