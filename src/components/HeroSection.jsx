@@ -1,6 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { Typewriter } from "./Typewriter";
-import { PixelAvatar } from "./PixelAvatar";
+import { ShipAvatar } from "./ShipAvatar";
 import { projects } from "@/data/projects";
 import { profile } from "@/data/profile";
 import { internshipsCompleted, levelLabel } from "@/lib/character";
@@ -25,7 +25,7 @@ export const HeroSection = () => {
           <p className="font-pixel text-[10px] text-accent text-center mb-5">
             PLAYER 1
           </p>
-          <PixelAvatar className="sprite-bob w-32 md:w-52 h-auto mx-auto" />
+          <ShipAvatar className="sprite-bob w-32 md:w-52 h-auto mx-auto" />
           <div className="mt-6 flex items-center justify-between gap-8 font-pixel text-[10px]">
             <span>{levelLabel}</span>
             <span className="text-success blink">READY</span>

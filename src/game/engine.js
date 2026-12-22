@@ -6,6 +6,8 @@ import { bodies, bodyById, SHIP_START, worldBounds } from "./world";
 const THRUST = 1150; // units/s^2 under manual control
 const MAX_SPEED = 640; // units/s under manual control
 const DRAG = 1.3; // higher stops the ship sooner after letting go
+const ORBIT_DRAG = 5; // drag while coasting inside a planet's dock ring
+const ORBIT_MARGIN = 14; // how far inside the ring a coasting ship is held
 const AUTOPILOT_SPEED = 1150;
 const AUTOPILOT_RESPONSE = 6;
 export const TRAIL_LIFETIME = 0.6; // seconds
@@ -138,7 +140,9 @@ const flyManual = (game, dt) => {
   ship.vx += ax * dt;
   ship.vy += ay * dt;
 
-  const drag = Math.exp(-DRAG * dt);
+  // Letting go near a planet brakes hard, so the ship settles beside it.
+  const coasting = ax === 0 && ay === 0;
+  const drag = Math.exp(-(coasting && game.activeId ? ORBIT_DRAG : DRAG) * dt);
   ship.vx *= drag;
   ship.vy *= drag;
 
@@ -189,6 +193,31 @@ const moveShip = (game, dt) => {
   }
 };
 
+// A docked ship that is only coasting cannot drift out of the dock ring:
+// it is held at the ring's inner edge and loses its outward speed. Steering
+// (or the autopilot) still leaves freely.
+const holdInOrbit = (game) => {
+  const { ship } = game;
+  if (!game.activeId || game.autopilot || ship.thrusting) return;
+
+  const body = bodyById(game.activeId);
+  const limit = body.dock - ORBIT_MARGIN;
+  const dx = ship.x - body.x;
+  const dy = ship.y - body.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance <= limit) return;
+
+  const nx = dx / distance;
+  const ny = dy / distance;
+  ship.x = body.x + nx * limit;
+  ship.y = body.y + ny * limit;
+  const outward = ship.vx * nx + ship.vy * ny;
+  if (outward > 0) {
+    ship.vx -= outward * nx;
+    ship.vy -= outward * ny;
+  }
+};
+
 const updateDocking = (game) => {
   if (!game.started) {
     game.activeId = null;
@@ -226,6 +255,7 @@ export const stepGame = (game, dt) => {
   else flyManual(game, dt);
 
   moveShip(game, dt);
+  holdInOrbit(game);
   updateDocking(game);
   moveCamera(game, dt);
 };
