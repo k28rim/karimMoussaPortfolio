@@ -462,3 +462,115 @@ export const createPlanetSprite = (radius, { surface, hue, seed }) => {
   ctx.putImageData(image, 0, 0);
   return canvas;
 };
+
+/* ---------------------------- black hole ---------------------------- */
+
+// Coolest (outer) to hottest (inner) gas.
+const DISK_RAMP = [
+  [0, [120, 28, 14]],
+  [0.35, [232, 104, 36]],
+  [0.7, [255, 190, 110]],
+  [1, [255, 246, 226]],
+];
+
+const rampColor = (ramp, t) => {
+  const value = clamp01(t);
+  for (let i = 1; i < ramp.length; i++) {
+    if (value <= ramp[i][0]) {
+      const [from, a] = ramp[i - 1];
+      const [to, b] = ramp[i];
+      return mixColor(a, b, (value - from) / (to - from));
+    }
+  }
+  return ramp[ramp.length - 1][1];
+};
+
+// How much wider than the shadow the sprite is, to fit the disk and glow.
+const BLACK_HOLE_REACH = 3.7;
+const BLACK_HOLE_HEIGHT = 2.4;
+const DISK_FLATNESS = 0.15; // the disk is seen almost edge-on
+
+/**
+ * A black hole the way telescopes and films show one: a black shadow, a thin
+ * bright photon ring hugging it, a flat accretion disk crossing in front, and
+ * the far side of that disk bent by gravity into an arc over the top and a
+ * thinner one underneath. The side of the disk spinning toward the viewer
+ * (left) is brighter. `radius` is the radius of the shadow.
+ */
+export const createBlackHoleSprite = (radius, seed) => {
+  const r = radius * PLANET_SPRITE_SCALE;
+  const width = Math.ceil(r * BLACK_HOLE_REACH * 2);
+  const height = Math.ceil(r * BLACK_HOLE_HEIGHT * 2);
+  const canvas = makeCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+  const image = ctx.createImageData(width, height);
+  const pixels = image.data;
+
+  for (let py = 0; py < height; py++) {
+    for (let px = 0; px < width; px++) {
+      const x = (px + 0.5 - width / 2) / r;
+      const y = (py + 0.5 - height / 2) / r;
+      const rho = Math.hypot(x, y);
+      const angle = Math.atan2(y, x);
+      const towardViewer = lerp(1.45, 0.4, clamp01((x + 3) / 6));
+
+      let light = 0;
+      let heat = 0;
+      const add = (amount, temperature) => {
+        light += amount;
+        heat += amount * temperature;
+      };
+
+      // The disk itself: a flat ellipse of streaky gas, hottest at its
+      // inner edge. Its far half is hidden where it passes behind the hole.
+      const d = Math.hypot(x, y / DISK_FLATNESS);
+      const nearSide = y > 0;
+      if (d > 1.3 && d < 3.7 && (nearSide || rho > 1.04)) {
+        const band =
+          smoothstep(1.3, 1.55, d) * (1 - smoothstep(2.3, 3.6, d));
+        const streaks =
+          0.45 +
+          0.75 * fbm(d * 6.5, Math.atan2(y / DISK_FLATNESS, x) * 1.3, 0, seed, 4);
+        add(band * streaks * towardViewer * 1.25, 1 - (d - 1.3) / 2.1);
+      }
+
+      // The far side of the disk, lensed into a tall arc over the top of
+      // the shadow and a shallower one underneath.
+      if (rho > 1 && rho < 2) {
+        const lift = Math.sin(angle);
+        const reach =
+          lift < 0 ? 0.14 + 0.62 * Math.pow(-lift, 0.8) : 0.12 + 0.2 * lift;
+        const depth = (rho - 1) / reach;
+        const arc = smoothstep(0, 0.12, depth) * (1 - smoothstep(0.5, 1, depth));
+        const streaks = 0.55 + 0.6 * fbm(rho * 9, angle * 1.5, 4, seed + 31, 3);
+        add(arc * streaks * towardViewer, 0.95 - depth * 0.6);
+      }
+
+      // The photon ring: a razor-thin circle of light right at the edge.
+      const ringOffset = (rho - 1.035) / 0.022;
+      add(Math.exp(-ringOffset * ringOffset) * 1.3 * towardViewer, 1);
+
+      // Soft glow of hot gas around everything.
+      if (rho > 1) add(Math.exp(-(rho - 1) * 2.1) * 0.2, 0.45);
+
+      // The shadow is solid black, except where the near side of the disk
+      // passes in front of it.
+      const shadow = clamp01((1 - rho) * r + 0.5);
+      const glow = clamp01(light);
+      const alpha = Math.max(glow, shadow);
+      if (alpha <= 0) continue;
+
+      const color = rampColor(DISK_RAMP, light > 0 ? heat / light : 0);
+      const overexposed = clamp01(light - 1) * 120;
+      const scale = glow / alpha;
+      const i = (py * width + px) * 4;
+      pixels[i] = Math.min(255, (color[0] + overexposed) * scale);
+      pixels[i + 1] = Math.min(255, (color[1] + overexposed) * scale);
+      pixels[i + 2] = Math.min(255, (color[2] + overexposed) * scale);
+      pixels[i + 3] = 255 * alpha;
+    }
+  }
+
+  ctx.putImageData(image, 0, 0);
+  return canvas;
+};

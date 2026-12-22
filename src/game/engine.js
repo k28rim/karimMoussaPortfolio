@@ -52,7 +52,7 @@ export const createGame = () => ({
 // clear of the name plate underneath.
 const parkingSpot = (body) => {
   const offset = body.radius + 60;
-  return { x: body.x - offset * 0.92, y: body.y + offset * 0.3 };
+  return { x: body.x - offset * 0.82, y: body.y + offset * 0.52 };
 };
 
 // Where the camera wants to look. Before launch it frames the home planet

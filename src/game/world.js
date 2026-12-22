@@ -46,9 +46,9 @@ const aboutBody = withDock({
 // are not stranded far from everything else. Extra roles carry on the curl.
 const EXPERIENCE_SPOTS = [
   { x: 746, y: -466 },
-  { x: 1241, y: -219 },
+  { x: 1454, y: -399 },
   { x: 1604, y: 341 },
-  { x: 1107, y: 931 },
+  { x: 1340, y: 1197 },
   { x: 717, y: 1479 },
 ];
 

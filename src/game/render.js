@@ -2,6 +2,7 @@ import { bodies, routes, worldBounds } from "./world";
 import { isDesktopView, TRAIL_LIFETIME } from "./engine";
 import { KNIGHT_HEIGHT, KNIGHT_ROWS, KNIGHT_WIDTH } from "@/lib/knightSprite";
 import {
+  createBlackHoleSprite,
   createGalaxySprite,
   createNebulaTile,
   createPlanetSprite,
@@ -351,88 +352,22 @@ const drawPlanet = (ctx, body, x, y, time) => {
   }
 };
 
-// The contact stop is a black hole: a dark disc wrapped in a glowing
-// accretion disk, brighter on the side spinning toward the viewer.
-const DISK_TILT = -0.22;
-const DISK_SQUASH = 0.3; // how edge-on the disk is seen
-const DISK_BANDS = [
-  { reach: 2.45, width: 0.1, alpha: 0.35 },
-  { reach: 2.1, width: 0.2, alpha: 0.6 },
-  { reach: 1.75, width: 0.22, alpha: 0.85 },
-  { reach: 1.42, width: 0.2, alpha: 1 },
-];
+// The contact stop is a black hole, painted once and then reused.
+const BLACK_HOLE_TILT = -0.12;
+const BLACK_HOLE_SEED = 61;
 
-const diskGradient = (ctx, r, alpha) => {
-  const gradient = ctx.createLinearGradient(-r * 2.5, 0, r * 2.5, 0);
-  gradient.addColorStop(0, `rgba(255, 244, 214, ${alpha})`);
-  gradient.addColorStop(0.35, `rgba(255, 186, 92, ${alpha})`);
-  gradient.addColorStop(0.7, `rgba(240, 110, 48, ${alpha * 0.8})`);
-  gradient.addColorStop(1, `rgba(150, 40, 30, ${alpha * 0.45})`);
-  return gradient;
-};
-
-// Drawn in two halves so the hole can sit between them.
-const drawDiskHalf = (ctx, r, time, front) => {
-  const start = front ? 0 : Math.PI;
-  DISK_BANDS.forEach((band) => {
-    ctx.strokeStyle = diskGradient(ctx, r, band.alpha * (front ? 1 : 0.75));
-    ctx.lineWidth = r * band.width;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r * band.reach, r * band.reach * DISK_SQUASH, 0, start, start + Math.PI);
-    ctx.stroke();
-  });
-
-  // Bright clumps of gas circling the hole, faster the closer in they are.
-  DISK_BANDS.forEach((band, i) => {
-    const angle = (time * (1.5 - i * 0.3) + i * 1.7) % TAU;
-    if (angle > Math.PI !== !front) return;
-    ctx.strokeStyle = "rgba(255, 250, 235, 0.8)";
-    ctx.lineWidth = r * 0.05;
-    ctx.beginPath();
-    ctx.ellipse(
-      0,
-      0,
-      r * band.reach,
-      r * band.reach * DISK_SQUASH,
-      0,
-      angle,
-      Math.min(angle + 0.45, front ? Math.PI : TAU)
-    );
-    ctx.stroke();
-  });
-};
-
-const drawBlackHole = (ctx, body, x, y, time) => {
-  const r = body.radius;
+let blackHoleSprite = null;
+const drawBlackHole = (ctx, body, x, y) => {
+  if (!blackHoleSprite) {
+    blackHoleSprite = createBlackHoleSprite(body.radius, BLACK_HOLE_SEED);
+  }
+  const width = blackHoleSprite.width / PLANET_SPRITE_SCALE;
+  const height = blackHoleSprite.height / PLANET_SPRITE_SCALE;
 
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(DISK_TILT);
-  ctx.lineCap = "round";
-
-  drawDiskHalf(ctx, r, time, false);
-
-  // Light from the far side of the disk, bent up and over the hole.
-  const arc = ctx.createLinearGradient(-r * 1.3, 0, r * 1.3, 0);
-  arc.addColorStop(0, "rgba(255, 240, 205, 0.95)");
-  arc.addColorStop(0.55, "rgba(255, 170, 80, 0.85)");
-  arc.addColorStop(1, "rgba(200, 70, 40, 0.55)");
-  ctx.strokeStyle = arc;
-  ctx.lineWidth = r * 0.2;
-  ctx.shadowColor = "rgba(255, 170, 80, 0.9)";
-  ctx.shadowBlur = 22;
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 1.12, 0, TAU);
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-
-  // The event horizon: nothing comes back out.
-  ctx.fillStyle = "#000000";
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 1.04, 0, TAU);
-  ctx.fill();
-
-  drawDiskHalf(ctx, r, time, true);
+  ctx.rotate(BLACK_HOLE_TILT);
+  ctx.drawImage(blackHoleSprite, -width / 2, -height / 2, width, height);
   ctx.restore();
 };
 
@@ -496,7 +431,7 @@ const drawBody = (ctx, game, body, point, time) => {
   ctx.arc(x, y, r * 2.4, 0, TAU);
   ctx.fill();
 
-  if (body.kind === "contact") drawBlackHole(ctx, body, x, y, time);
+  if (body.kind === "contact") drawBlackHole(ctx, body, x, y);
   else drawPlanet(ctx, body, x, y, time);
 
   // Slowly turning dock ring: gold while docked, green once visited.
