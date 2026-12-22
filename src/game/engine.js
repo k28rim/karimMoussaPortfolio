@@ -62,7 +62,7 @@ export const cameraTarget = (game) => {
   if (!game.started) {
     const home = bodies[0];
     return desktop
-      ? { x: home.x - view.w * 0.22, y: home.y }
+      ? { x: home.x - view.w * 0.27, y: home.y }
       : { x: home.x, y: home.y + view.h * 0.33 };
   }
   if (!game.activeId) return { x: ship.x, y: ship.y };

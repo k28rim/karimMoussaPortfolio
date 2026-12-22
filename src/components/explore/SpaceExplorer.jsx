@@ -221,42 +221,46 @@ export const SpaceExplorer = ({ onOpenClassic }) => {
       {/* Intro card, shown until launch */}
       {!started && (
         <div className="absolute inset-0 z-10 flex items-end md:items-center px-4 pb-6 md:px-16 pointer-events-none">
-          <div className="pixel-panel pointer-events-auto w-full max-w-xl p-6 md:p-10 space-y-5 opacity-0 animate-fade-in">
-            <p className="font-pixel text-[10px] md:text-xs text-accent">
+          <div className="pixel-panel pointer-events-auto w-full max-w-xl xl:max-w-3xl 2xl:max-w-4xl max-h-full overflow-y-auto p-6 md:p-10 xl:p-12 space-y-5 xl:space-y-6 opacity-0 animate-fade-in">
+            <p className="font-pixel text-[10px] md:text-xs xl:text-sm text-accent">
               &gt; MISSION BRIEFING
             </p>
 
             <h1 className="font-extrabold tracking-tight">
-              <span className="block text-xl md:text-2xl font-semibold text-muted-foreground mb-1">
+              <span className="block text-xl md:text-2xl xl:text-3xl font-semibold text-muted-foreground mb-1 xl:mb-2">
                 Hi, I&apos;m
               </span>
-              <span className="text-gradient text-4xl md:text-6xl">
+              <span className="text-gradient text-4xl md:text-6xl xl:text-7xl 2xl:text-8xl">
                 {profile.name}
               </span>
             </h1>
 
-            <p className="font-semibold text-primary">
+            <p className="font-semibold xl:text-xl text-primary">
               {profile.titles.join(" · ")}
             </p>
 
-            <p className="text-muted-foreground leading-relaxed">
+            <p className="text-muted-foreground xl:text-xl 2xl:text-[1.375rem] leading-relaxed">
               {profile.intro}
             </p>
 
             <div className="flex flex-wrap gap-5 pt-1">
-              <button type="button" onClick={launch} className="pixel-button">
+              <button
+                type="button"
+                onClick={launch}
+                className="pixel-button xl:text-sm xl:px-8 xl:py-5"
+              >
                 Launch
               </button>
               <button
                 type="button"
                 onClick={() => onOpenClassic()}
-                className="pixel-button-ghost"
+                className="pixel-button-ghost xl:text-sm xl:px-8 xl:py-5"
               >
                 Classic view
               </button>
             </div>
 
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-xs xl:text-sm text-muted-foreground leading-relaxed">
               Every planet is a part of my story. Fly with WASD or the arrow
               keys, hold the mouse or your finger where you want to go, or
               click a planet to travel there.

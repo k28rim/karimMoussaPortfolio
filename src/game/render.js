@@ -450,7 +450,11 @@ const drawBody = (ctx, game, body, point, time) => {
   ctx.stroke();
   ctx.restore();
 
-  drawBodyLabel(ctx, body, x, y + r + 26, visited);
+  // On a phone the intro card covers the space under the home planet, so
+  // the name plates wait until launch.
+  if (game.started || isDesktopView(game.view)) {
+    drawBodyLabel(ctx, body, x, y + r + 26, visited);
+  }
 };
 
 const drawTrail = (ctx, game, toScreen) => {
