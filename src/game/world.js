@@ -41,7 +41,25 @@ const aboutBody = withDock({
   moons: 1,
 });
 
-// Most recent role sits closest to the home planet; older roles spiral out.
+// Hand-placed spots for the experience arm: it swings out to the right of
+// the home planet and then curls back in underneath, so the oldest roles
+// are not stranded far from everything else. Extra roles carry on the curl.
+const EXPERIENCE_SPOTS = [
+  { x: 746, y: -466 },
+  { x: 1241, y: -219 },
+  { x: 1604, y: 341 },
+  { x: 1107, y: 931 },
+  { x: 717, y: 1479 },
+];
+
+const experienceSpot = (i) =>
+  EXPERIENCE_SPOTS[i] ??
+  polar(
+    1650 + (i - EXPERIENCE_SPOTS.length + 1) * 420,
+    64 + (i - EXPERIENCE_SPOTS.length + 1) * 24
+  );
+
+// Most recent role sits closest to the home planet; older roles follow on.
 const experienceBodies = experiences.map((exp, i) =>
   withDock({
     id: `experience-${i}`,
@@ -49,7 +67,7 @@ const experienceBodies = experiences.map((exp, i) =>
     index: i,
     label: exp.incoming ? "INCOMING" : "EXPERIENCE",
     name: exp.company,
-    ...polar(880 + i * 380, -32 + i * 22),
+    ...experienceSpot(i),
     radius: 70,
     surface: "gas",
     hue: EXPERIENCE_HUES[i % EXPERIENCE_HUES.length],
