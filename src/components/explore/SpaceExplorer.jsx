@@ -12,6 +12,7 @@ import {
 import { renderGame } from "@/game/render";
 import { bodies, bodyById, destinations } from "@/game/world";
 import { BodyPanel } from "./BodyPanel";
+import { ScrollArea } from "./ScrollArea";
 
 const MAX_PIXEL_RATIO = 2;
 const MAX_FRAME_SECONDS = 0.05;
@@ -299,9 +300,9 @@ export const SpaceExplorer = ({ onOpenClassic }) => {
             </button>
           </div>
 
-          <div className="p-5 overflow-y-auto">
+          <ScrollArea className="p-5 overflow-y-auto">
             <BodyPanel body={activeBody} onOpenClassic={onOpenClassic} />
-          </div>
+          </ScrollArea>
 
           <div className="px-5 py-3 border-t-2 border-panel-border">
             <button

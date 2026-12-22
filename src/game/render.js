@@ -448,9 +448,9 @@ const drawBody = (ctx, game, body, point, time) => {
   ctx.stroke();
   ctx.restore();
 
-  // On a phone the intro card covers the space under the home planet, so
-  // the name plates wait until launch.
-  if (game.started || isDesktopView(game.view)) {
+  // On a phone the intro card and the info card cover the space under the
+  // planet, so name plates wait until launch and hide while docked.
+  if (isDesktopView(game.view) || (game.started && !active)) {
     drawBodyLabel(ctx, body, x, y + r + 26, visited);
   }
 };
