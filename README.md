@@ -5,20 +5,23 @@
 * 🌑 **Light/Dark Mode Toggle**
   Save theme preference in local storage with beautiful transitions
 
-* 💫 **Animated Backgrounds**
-  Stars, meteors, scroll effects, and glowing UI elements
+* 🎮 **RPG Character Sheet Theme**
+  Pixel-art avatar, game-menu panels, and "achievement unlocked" popups as you scroll
+
+* 💫 **Animated Background**
+  Twinkling stars and shooting stars behind the page
 
 * 📱 **Responsive Navigation**
-  Desktop and mobile menus with glassmorphism
+  Desktop and mobile menus, with an XP bar that fills as you scroll
 
 * 👨‍💻 **Hero & About Sections**
-  Showcase who you are with smooth intro animations and buttons
+  Character card, bio, and skill stats counted from the roles and projects that used each skill
 
-* 📊 **Skills Grid**
-  Filterable progress bars and categories with animated width
+* 📜 **Quest Log**
+  Work experience as a list of completed and incoming quests
 
-* 🖼️ **Projects Showcase**
-  Display screenshots, tech stacks, and GitHub/demo links
+* 🖼️ **Projects Inventory**
+  Project screenshots, types, and tech stacks
 
 * 📩 **Contact Section**
   Social icons + responsive contact form with toast notifications

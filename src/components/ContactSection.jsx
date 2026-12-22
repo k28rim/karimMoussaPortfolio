@@ -1,8 +1,8 @@
 import { Linkedin, Mail, MapPin, Phone, Send, CheckCircle2 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { Reveal } from "./Reveal";
+import { SectionHeading } from "./SectionHeading";
 
 export const ContactSection = () => {
   const { toast } = useToast();
@@ -42,25 +42,21 @@ export const ContactSection = () => {
   return (
     <section id="contact" className="py-24 px-4 relative">
       <div className="container mx-auto max-w-5xl">
-        <Reveal>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
-            Get In <span className="text-primary"> Touch</span>
-          </h2>
+        <SectionHeading
+          kicker="Join the Party"
+          title="Get In Touch"
+          subtitle="Feel free to reach out. I'm always open to discussing new opportunities."
+        />
 
-          <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-            Feel free to reach out. I'm always open to discussing new opportunities.
-          </p>
-        </Reveal>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {/* LEFT COLUMN */}
-          <Reveal className="space-y-8 flex flex-col items-center">
-            <h3 className="text-2xl font-semibold mb-6 text-center">Contact Information</h3>
+          <Reveal className="pixel-panel p-6 md:p-8">
+            <h3 className="text-2xl font-semibold mb-6">Contact Information</h3>
 
-            <div className="space-y-6 w-fit">
+            <div className="space-y-6">
               {/* Email */}
-              <div className="flex items-center gap-4 mx-auto">
-                <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 shrink-0">
+              <div className="flex items-center gap-4">
+                <div className="grid h-12 w-12 place-items-center bg-primary/15 border-2 border-primary/40 shrink-0">
                   <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <div>
@@ -75,8 +71,8 @@ export const ContactSection = () => {
               </div>
 
               {/* Phone */}
-              <div className="flex items-center gap-4 mx-auto">
-                <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 shrink-0">
+              <div className="flex items-center gap-4">
+                <div className="grid h-12 w-12 place-items-center bg-primary/15 border-2 border-primary/40 shrink-0">
                   <Phone className="h-6 w-6 text-primary" />
                 </div>
                 <div>
@@ -91,8 +87,8 @@ export const ContactSection = () => {
               </div>
 
               {/* Location */}
-              <div className="flex items-center gap-4 mx-auto">
-                <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 shrink-0">
+              <div className="flex items-center gap-4">
+                <div className="grid h-12 w-12 place-items-center bg-primary/15 border-2 border-primary/40 shrink-0">
                   <MapPin className="h-6 w-6 text-primary" />
                 </div>
                 <div>
@@ -103,12 +99,13 @@ export const ContactSection = () => {
             </div>
 
             <div className="pt-8">
-              <h4 className="font-medium mb-4 text-center">Connect With Me</h4>
-              <div className="flex space-x-4 justify-center">
+              <h4 className="font-medium mb-4">Connect With Me</h4>
+              <div className="flex space-x-4">
                 <a
                   href="https://www.linkedin.com/in/karimmoussauw/"
                   target="_blank"
                   rel="noreferrer"
+                  aria-label="LinkedIn"
                 >
                   <Linkedin className="hover:text-primary transition-colors duration-300" />
                 </a>
@@ -117,13 +114,13 @@ export const ContactSection = () => {
           </Reveal>
 
           {/* RIGHT COLUMN */}
-          <Reveal delay={150} className="bg-card p-8 rounded-lg border border-border shadow-xs">
+          <Reveal delay={150} className="pixel-panel p-6 md:p-8">
             <h3 className="text-2xl font-semibold mb-6"> Send a Message</h3>
 
             {/* Success banner */}
             {sent && (
               <div
-                className="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+                className="mb-4 border-2 border-success bg-success/10 px-4 py-3 text-sm text-success"
                 role="status"
                 aria-live="polite"
               >
@@ -144,7 +141,7 @@ export const ContactSection = () => {
                   id="name"
                   name="name"
                   required
-                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-3 border-2 border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary"
                   placeholder="Karim Moussa..."
                 />
               </div>
@@ -158,7 +155,7 @@ export const ContactSection = () => {
                   id="email"
                   name="email"
                   required
-                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-4 py-3 border-2 border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary"
                   placeholder="karim@gmail.com"
                 />
               </div>
@@ -171,7 +168,7 @@ export const ContactSection = () => {
                   id="message"
                   name="message"
                   required
-                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                  className="w-full px-4 py-3 border-2 border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                   placeholder="Hello, I'd like to talk about..."
                 />
               </div>
@@ -179,7 +176,7 @@ export const ContactSection = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={cn("cosmic-button w-full flex items-center justify-center gap-2")}
+                className="pixel-button w-full"
               >
                 {isSubmitting ? "Sending..." : sent ? "Sent ✓" : "Send Message"}
                 <Send size={16} />

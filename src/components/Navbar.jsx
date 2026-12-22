@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { levelLabel } from "@/lib/character";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -48,84 +49,107 @@ export const Navbar = () => {
   }, []);
 
   return (
-    <>
-      <nav
-        className={cn(
-          "fixed top-0 w-full z-50 bg-background/95 border-b border-border transition-all duration-300",
-          isScrolled ? "py-3 shadow-sm" : "py-5"
-        )}
-      >
-        <div className="container flex items-center justify-between">
-          <a
-            className="text-xl font-bold text-primary flex items-center"
-            href="#hero"
-          >
-            <span className="relative z-10">
-              <span className="text-glow text-foreground"> Karim's </span>{" "}
-              Portfolio
-            </span>
-          </a>
+    <nav
+      className={cn(
+        "fixed top-0 w-full z-50 bg-background/95 border-b-2 border-panel-border transition-all duration-300",
+        isScrolled ? "py-3" : "py-5"
+      )}
+    >
+      <div className="container flex items-center justify-between gap-6">
+        <a className="flex items-center gap-3 font-pixel" href="#hero">
+          <span className="text-xs text-foreground">KARIM</span>
+          <span className="px-2 py-1.5 text-[9px] text-accent border-2 border-accent">
+            {levelLabel}
+          </span>
+        </a>
 
-          {/* desktop nav */}
-          <div className="hidden md:flex space-x-8">
-            {navItems.map((item, key) => (
+        {/* desktop nav */}
+        <div className="hidden md:flex items-center gap-7">
+          {navItems.map((item) => {
+            const isActive = activeSection === item.href.slice(1);
+            return (
               <a
-                key={key}
+                key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative transition-colors duration-300",
-                  "after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:bg-primary after:transition-all after:duration-300",
-                  activeSection === item.href.slice(1)
-                    ? "text-primary after:w-full"
-                    : "text-foreground/80 hover:text-primary after:w-0 hover:after:w-full"
+                  "font-pixel text-[10px] uppercase transition-colors duration-200",
+                  isActive
+                    ? "text-accent"
+                    : "text-foreground/70 hover:text-primary"
                 )}
               >
+                <span
+                  className={cn("mr-1.5", !isActive && "invisible")}
+                  aria-hidden="true"
+                >
+                  &gt;
+                </span>
                 {item.name}
               </a>
-            ))}
-          </div>
-          <ThemeToggle />
-          {/* mobile nav */}
+            );
+          })}
+        </div>
 
+        <div className="flex items-center gap-4">
+          {/* XP bar: fills as you scroll through the page */}
+          <div
+            className="hidden lg:flex items-center gap-2 font-pixel text-[9px]"
+            aria-hidden="true"
+          >
+            <span className="text-accent">XP</span>
+            <div className="w-28 h-3 border-2 border-panel-border bg-muted">
+              <div
+                className="h-full bg-accent"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <span className="w-9 text-right text-muted-foreground">
+              {Math.round(progress)}%
+            </span>
+          </div>
+
+          <ThemeToggle />
+
+          {/* mobile nav */}
           <button
             onClick={() => setIsMenuOpen((prev) => !prev)}
             className="md:hidden p-2 text-foreground z-50"
             aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
           >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}{" "}
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
-
-          <div
-            className={cn(
-              "fixed inset-0 bg-background/95 backdrop-blur-md z-40 flex flex-col items-center justify-center",
-              "transition-all duration-300 md:hidden",
-              isMenuOpen
-                ? "opacity-100 pointer-events-auto"
-                : "opacity-0 pointer-events-none"
-            )}
-          >
-            <div className="flex flex-col space-y-8 text-xl">
-              {navItems.map((item, key) => (
-                <a
-                  key={key}
-                  href={item.href}
-                  className="text-foreground/80 hover:text-primary transition-colors duration-300"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {item.name}
-                </a>
-              ))}
-            </div>
-          </div>
         </div>
 
-        {/* scroll progress bar */}
         <div
-          aria-hidden="true"
-          className="absolute bottom-0 left-0 h-0.5 bg-linear-to-r from-primary to-sky-400 transition-[width] duration-150 ease-out"
-          style={{ width: `${progress}%` }}
-        />
-      </nav>
-    </>
+          className={cn(
+            "fixed inset-0 bg-background/95 backdrop-blur-md z-40 flex flex-col items-center justify-center",
+            "transition-all duration-300 md:hidden",
+            isMenuOpen
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
+          )}
+        >
+          <div className="flex flex-col items-center space-y-9 font-pixel text-sm uppercase">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="text-foreground/80 hover:text-accent transition-colors duration-300"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {item.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* thin XP bar along the bottom edge, for screens without the full one */}
+      <div
+        aria-hidden="true"
+        className="lg:hidden absolute -bottom-0.5 left-0 h-0.5 bg-accent"
+        style={{ width: `${progress}%` }}
+      />
+    </nav>
   );
 };

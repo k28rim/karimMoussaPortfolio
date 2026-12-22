@@ -18,6 +18,12 @@
 
   --color-input: hsl(var(--input));
 
+  --color-accent: hsl(var(--accent));
+  --color-success: hsl(var(--success));
+  --color-panel-border: hsl(var(--panel-border));
+
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+
   --animate-float: float 6s ease-in-out infinite;
   --animate-pulse-subtle: pulse-subtle 4s ease-in-out infinite;
   --animate-fade-in: fade-in 0.7s ease-out forwards;
@@ -90,6 +96,11 @@
 
     --input: 214 32% 85%;
 
+    /* game UI: gold for XP and highlights, green for completed quests */
+    --accent: 35 92% 40%;
+    --success: 152 60% 30%;
+    --panel-border: 222 30% 25%;
+
     /* deep blue-teal stars on light background (matches the hero gradient) */
     --star: 196 90% 36%;
   }
@@ -112,6 +123,10 @@
     --secondary-foreground: 213 31% 91%;
 
     --input: 217 33% 22%;
+
+    --accent: 43 96% 58%;
+    --success: 150 65% 55%;
+    --panel-border: 217 33% 36%;
 
     /* near-white stars on dark background */
     --star: 213 70% 90%;
@@ -157,26 +172,71 @@
   }
 }
 
-@utility text-glow {
-  @apply relative;
-  text-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
-}
+/* Game UI pieces: square corners, thick borders, hard offset shadows */
+@layer components {
+  .pixel-panel {
+    background: hsl(var(--card));
+    border: 2px solid hsl(var(--panel-border));
+    box-shadow: 6px 6px 0 0 hsl(var(--primary) / 0.3);
+  }
 
-@utility card-hover {
-  @apply transition-transform duration-300 hover:scale-[1.02] hover:shadow-lg;
-}
+  .pixel-button,
+  .pixel-button-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1.25rem;
+    font-family: "Press Start 2P", ui-monospace, monospace;
+    font-size: 0.65rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    border: 2px solid hsl(var(--foreground));
+    box-shadow: 4px 4px 0 0 hsl(var(--foreground) / 0.85);
+    transition:
+      transform 0.08s linear,
+      box-shadow 0.08s linear;
+  }
+  .pixel-button {
+    color: hsl(var(--primary-foreground));
+    background: hsl(var(--primary));
+  }
+  .pixel-button-ghost {
+    color: hsl(var(--foreground));
+    background: hsl(var(--card));
+  }
+  .pixel-button:hover,
+  .pixel-button-ghost:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 hsl(var(--foreground) / 0.85);
+  }
+  .pixel-button:active,
+  .pixel-button-ghost:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 hsl(var(--foreground) / 0.85);
+  }
+  .pixel-button:disabled {
+    opacity: 0.7;
+    pointer-events: none;
+  }
 
-@utility gradient-border {
-  @apply relative rounded-md;
-  background: linear-gradient(to right, hsl(var(--card)), hsl(var(--card)));
-  background-clip: padding-box;
-  border: 1px solid transparent;
-}
-
-@utility cosmic-button {
-  @apply px-6 py-2 rounded-full bg-primary text-primary-foreground font-medium 
-         transition-all duration-300 hover:shadow-[0_0_10px_rgba(139,92,246,0.5)]
-         hover:scale-105 active:scale-95;
+  /* Faint CRT scanlines over a panel */
+  .scanlines {
+    position: relative;
+  }
+  .scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 3px,
+      hsl(var(--foreground) / 0.05) 3px,
+      hsl(var(--foreground) / 0.05) 4px
+    );
+  }
 }
 
 @utility star {
@@ -245,20 +305,10 @@
   will-change: transform, opacity;
 }
 
-.timeline-beam {
-  position: absolute;
-  transform-origin: top;
-  transform: scaleY(var(--timeline-progress, 0));
-  will-change: transform;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-parallax {
     transform: none;
     opacity: 1;
-  }
-  .timeline-beam {
-    transform: none;
   }
 }
 
@@ -340,34 +390,29 @@
   }
 }
 
-/* The journey star that travels down the scroll rail */
-.journey-star {
-  width: 16px;
-  height: 16px;
-  background: linear-gradient(135deg, hsl(var(--primary)), #38bdf8);
-  clip-path: polygon(
-    50% 0%,
-    62% 38%,
-    100% 50%,
-    62% 62%,
-    50% 100%,
-    38% 62%,
-    0% 50%,
-    38% 38%
-  );
-  animation: star-spin 8s linear infinite;
+/* Idle animation for the hero sprite: two-frame hop, like an old RPG */
+.sprite-bob {
+  animation: sprite-bob 1s steps(1) infinite;
 }
-.journey-star-glow {
-  filter: drop-shadow(0 0 6px hsl(var(--primary) / 0.9));
-}
-@keyframes star-spin {
-  to {
-    transform: rotate(360deg);
+@keyframes sprite-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
   }
 }
+
+/* "Press start" style blinking text */
+.blink {
+  animation: caret-blink 1.2s steps(2) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-twinkle,
-  .journey-star {
+  .sprite-bob,
+  .blink {
     animation: none;
   }
   .shooting-star {
@@ -400,5 +445,4 @@
   max-width: 100%;
   margin: 0 auto;
   padding: 0;
-  text-align: center;
 }
