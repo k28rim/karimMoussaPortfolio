@@ -566,8 +566,6 @@ const getKnightSprite = () => {
   return knightSprite;
 };
 
-const MAX_LEAN = 0.35; // radians
-
 const drawShip = (ctx, game, toScreen) => {
   const { ship } = game;
   const { x, y } = toScreen(ship);
@@ -577,8 +575,9 @@ const drawShip = (ctx, game, toScreen) => {
 
   ctx.save();
   ctx.translate(x, y);
-  // Stays upright, leaning into sideways travel.
-  ctx.rotate(Math.max(-MAX_LEAN, Math.min(MAX_LEAN, ship.vx / 900)));
+  // The sprite is drawn head up, so a quarter turn points the head (and the
+  // jetpack flame behind the feet) along the direction of travel.
+  ctx.rotate(ship.angle + Math.PI / 2);
 
   if (ship.thrusting) {
     const flame = 12 + Math.random() * 12;
